@@ -1,0 +1,703 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'wang_ffi.dart';
+import 'crt_widget.dart';
+
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(const WangEmuApp());
+}
+
+const List<String> kBundledDisks = [
+  'best_of_BD_fules.wvd',
+  'gamesall.wvd',
+  'games.wvd',
+  'more_games.wvd',
+  'basbol-boot-droz08.wvd',
+  'basbol-boot-droz05.wvd',
+  '2200T_diagnostics-701-2046C.wvd',
+  'diagnostics.wvd',
+  'libraries.wvd',
+  'stuff.wvd',
+  'blank.wvd',
+  'mvp-boot-3.5.wvd',
+  'mvp-boot-3.4.wvd',
+  'vp-boot-2.4.wvd',
+];
+
+const List<int> kKeyColors = [
+  0xFF162416, // Phosphor Green
+  0xFF1E3524, // Bright Emerald
+  0xFF2B2214, // Amber Gold
+  0xFF2E1E1E, // Alert Red
+  0xFF162838, // Cobalt Blue
+  0xFF191D24, // Slate Gray
+];
+
+class WangKeyDef {
+  String label;
+  String sublabel;
+  int? keycode;
+  String? macro;
+  int colorHex;
+
+  WangKeyDef({
+    required this.label,
+    this.sublabel = '',
+    this.keycode,
+    this.macro,
+    this.colorHex = 0xFF162416,
+  });
+
+  Map<String, dynamic> toJson() => {
+        'label': label,
+        'sublabel': sublabel,
+        'keycode': keycode,
+        'macro': macro,
+        'colorHex': colorHex,
+      };
+
+  factory WangKeyDef.fromJson(Map<String, dynamic> json) => WangKeyDef(
+        label: json['label'] as String? ?? '?',
+        sublabel: json['sublabel'] as String? ?? '',
+        keycode: json['keycode'] as int?,
+        macro: json['macro'] as String?,
+        colorHex: json['colorHex'] as int? ?? 0xFF162416,
+      );
+}
+
+class WangPreset {
+  final String id;
+  final String label;
+  final String diskAsset;
+  final String program;
+  final String instructions;
+
+  const WangPreset({
+    required this.id,
+    required this.label,
+    required this.diskAsset,
+    required this.program,
+    required this.instructions,
+  });
+}
+
+const List<WangPreset> kPresets = [
+  WangPreset(
+    id: 'adventure',
+    label: 'Adventure',
+    diskAsset: 'best_of_BD_fules.wvd',
+    program: 'ADVENTUR',
+    instructions:
+        'Adventure (B&D Fules, 1981)\n• Move: 8=Up, 2=Down, 4=Left, 6=Right, 5=Stop\n• A=Decoy, S=Sword, D=Defend, F=Pesticide, H=Hypnotize',
+  ),
+  WangPreset(
+    id: 'skydive',
+    label: 'Sky Dive',
+    diskAsset: 'best_of_BD_fules.wvd',
+    program: 'SKY-DIVE',
+    instructions:
+        'Sky Dive (B&D Fules, 1981)\n• Any key = jump / open chute\n• 1 = float left, 3 = float right',
+  ),
+  WangPreset(
+    id: 'depthcharge',
+    label: 'Depth Charge',
+    diskAsset: 'best_of_BD_fules.wvd',
+    program: 'DEPTH CH',
+    instructions:
+        'Depth Charge (B&D Fules, 1981)\n• 4 = Left, 6 = Right, 5 = Drop depth charge',
+  ),
+];
+
+List<List<WangKeyDef>> defaultKeyBanks() => [
+      [
+        WangKeyDef(label: '7', keycode: 55),
+        WangKeyDef(label: '8', sublabel: 'UP', keycode: 56, colorHex: 0xFF1E3524),
+        WangKeyDef(label: '9', keycode: 57),
+        WangKeyDef(label: 'A', sublabel: 'DECOY', keycode: 65, colorHex: 0xFF2B2214),
+        WangKeyDef(label: '4', sublabel: 'LEFT', keycode: 52, colorHex: 0xFF1E3524),
+        WangKeyDef(label: '5', sublabel: 'ACT/FIRE', keycode: 53, colorHex: 0xFF2E1E1E),
+        WangKeyDef(label: '6', sublabel: 'RIGHT', keycode: 54, colorHex: 0xFF1E3524),
+        WangKeyDef(label: 'S', sublabel: 'SWORD', keycode: 83, colorHex: 0xFF2B2214),
+        WangKeyDef(label: '1', sublabel: 'L-CHUTE', keycode: 49),
+        WangKeyDef(label: '2', sublabel: 'DOWN', keycode: 50, colorHex: 0xFF1E3524),
+        WangKeyDef(label: '3', sublabel: 'R-CHUTE', keycode: 51),
+        WangKeyDef(label: 'D', sublabel: 'DEFEND', keycode: 68, colorHex: 0xFF2B2214),
+        WangKeyDef(label: '0', keycode: 48),
+        WangKeyDef(label: 'F', sublabel: 'SPRAY', keycode: 70, colorHex: 0xFF2B2214),
+        WangKeyDef(label: 'H', sublabel: 'HYPNO', keycode: 72, colorHex: 0xFF2B2214),
+        WangKeyDef(label: 'RETURN', sublabel: 'ENTER', keycode: 13, colorHex: 0xFF1E3524),
+      ],
+      [
+        WangKeyDef(label: 'RUN', macro: 'RUN\n', colorHex: 0xFF1E3524),
+        WangKeyDef(label: 'LIST', macro: 'LIST\n'),
+        WangKeyDef(label: 'CAT F', sublabel: 'LIST DC F', macro: 'LIST DC F\n'),
+        WangKeyDef(label: 'CLEAR', macro: 'CLEAR\n', colorHex: 0xFF2E1E1E),
+        WangKeyDef(label: 'LOAD DC F', macro: 'LOAD DC F "'),
+        WangKeyDef(label: 'SAVE DC F', macro: 'SAVE DC F "'),
+        WangKeyDef(label: 'PRINT', macro: 'PRINT '),
+        WangKeyDef(label: 'EDIT', sublabel: '0xF0', keycode: 0xF0, colorHex: 0xFF162838),
+        WangKeyDef(label: '↑', keycode: 0x81),
+        WangKeyDef(label: '↓', keycode: 0x82),
+        WangKeyDef(label: '←', keycode: 0x83),
+        WangKeyDef(label: '→', keycode: 0x84),
+        WangKeyDef(label: 'HALT', sublabel: 'STEP', keycode: 0x0200, colorHex: 0xFF2B2214),
+        WangKeyDef(label: 'RESET', sublabel: 'SOFT', keycode: 0x0201, colorHex: 0xFF2E1E1E),
+        WangKeyDef(label: 'BS', sublabel: 'DEL', keycode: 8),
+        WangKeyDef(label: 'RETURN', sublabel: 'ENTER', keycode: 13, colorHex: 0xFF1E3524),
+      ],
+      List.generate(
+        16,
+        (i) => WangKeyDef(
+          label: i == 15 ? 'RETURN' : 'CUSTOM ${i + 1}',
+          sublabel: 'HOLD TO EDIT',
+          keycode: i == 15 ? 13 : 32,
+          colorHex: i == 15 ? 0xFF1E3524 : 0xFF191D24,
+        ),
+      ),
+    ];
+
+
+class WangEmuApp extends StatelessWidget {
+  const WangEmuApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Wang 2200',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData.dark().copyWith(
+        scaffoldBackgroundColor: const Color(0xFF0C0F0C),
+        colorScheme: const ColorScheme.dark(primary: Color(0xFF00FF66), secondary: Color(0xFF00B84A)),
+      ),
+      home: const EmulatorScreen(),
+    );
+  }
+}
+
+class EmulatorScreen extends StatefulWidget {
+  const EmulatorScreen({super.key});
+
+  @override
+  State<EmulatorScreen> createState() => _EmulatorScreenState();
+}
+
+class _EmulatorScreenState extends State<EmulatorScreen> with SingleTickerProviderStateMixin {
+  final WangFfi _ffi = WangFfi.instance;
+  late final Ticker _ticker;
+  late Uint8List _chargen;
+  CrtSnapshot _snapshot = CrtSnapshot(cols: 64, rows: 16, cursX: 0, cursY: 0, dingCount: 0, buffer: Uint8List(64 * 16));
+
+  bool _isTurbo = false;
+  bool _isFeeding = false;
+  String _statusText = 'Wang 2200T Ready';
+  String? _presetInstructions;
+  String _driveFLabel = 'Empty';
+  String _driveRLabel = 'Empty';
+  int _lastDingCount = 0;
+
+  int _selectedBank = 0;
+  late final PageController _pageController;
+  final List<String> _bankNames = ['GAME / NUM', 'BASIC / SYS', 'CUSTOM 4×4'];
+  List<List<WangKeyDef>> _banks = defaultKeyBanks();
+
+  final TextEditingController _kbdController = TextEditingController();
+  final FocusNode _kbdFocus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController = PageController(initialPage: _selectedBank);
+    _ffi.ensureInitialized();
+    _chargen = _ffi.getChargenRom();
+    _loadSavedBanks();
+    _ticker = createTicker((_) {
+      _ffi.step(16);
+      final snap = _ffi.getCrtSnapshot();
+      if (snap.dingCount != _lastDingCount) {
+        _lastDingCount = snap.dingCount;
+        SystemSound.play(SystemSoundType.alert);
+        HapticFeedback.mediumImpact();
+      }
+      if (mounted) setState(() => _snapshot = snap);
+    });
+    _ticker.start();
+  }
+
+  @override
+  void dispose() {
+    _ticker.dispose();
+    _pageController.dispose();
+    _kbdController.dispose();
+    _kbdFocus.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadSavedBanks() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString('wang_key_banks_v1');
+    if (raw == null) return;
+    try {
+      final decoded = jsonDecode(raw) as List<dynamic>;
+      final loaded = decoded.map((bank) => (bank as List<dynamic>).map((item) => WangKeyDef.fromJson(item as Map<String, dynamic>)).toList()).toList();
+      if (loaded.length == 3 && loaded.every((b) => b.length == 16)) setState(() => _banks = loaded);
+    } catch (_) {}
+  }
+
+  Future<void> _saveBanks() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('wang_key_banks_v1', jsonEncode(_banks.map((b) => b.map((k) => k.toJson()).toList()).toList()));
+  }
+
+  Future<void> _feedText(String text) async {
+    if (_isFeeding || text.isEmpty) return;
+    _isFeeding = true;
+    final normalized = text.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
+    for (int i = 0; i < normalized.length; i++) {
+      final ch = normalized[i];
+      if (ch == '\n') {
+        _ffi.sendKeystroke(13);
+        await Future.delayed(const Duration(milliseconds: 150));
+      } else {
+        final code = ch.codeUnitAt(0);
+        if (code >= 32 && code <= 126) {
+          _ffi.sendKeystroke(code);
+          await Future.delayed(const Duration(milliseconds: 35));
+        }
+      }
+    }
+    _isFeeding = false;
+  }
+
+  void _pressKeyDef(WangKeyDef key) {
+    HapticFeedback.lightImpact();
+    if (key.macro != null && key.macro!.isNotEmpty) {
+      _feedText(key.macro!);
+    } else if (key.keycode != null) {
+      _ffi.sendKeystroke(key.keycode!);
+    }
+  }
+
+  Future<bool> _mountBundledAsset(int drive, String assetName) async {
+    final dir = await getApplicationDocumentsDirectory();
+    final diskFile = File('${dir.path}/$assetName');
+    if (!await diskFile.exists()) {
+      final byteData = await rootBundle.load('assets/disks/$assetName');
+      await diskFile.writeAsBytes(byteData.buffer.asUint8List());
+    }
+    final ok = _ffi.mountDisk(drive, diskFile.path);
+    if (ok) {
+      setState(() {
+        if (drive == 0) _driveFLabel = assetName;
+        if (drive == 1) _driveRLabel = assetName;
+        _statusText = 'Mounted $assetName in Drive ${drive == 0 ? "F" : "R"}';
+      });
+    }
+    return ok;
+  }
+
+  Future<void> _pickExternalDisk(int drive) async {
+    final files = await FilePicker.pickFiles(type: FileType.any);
+    if (files.isEmpty || files.first.path == null) return;
+    final path = files.first.path!;
+    final name = files.first.name;
+    final ok = _ffi.mountDisk(drive, path);
+    setState(() {
+      if (ok) {
+        if (drive == 0) _driveFLabel = name;
+        if (drive == 1) _driveRLabel = name;
+        _statusText = 'Mounted $name in Drive ${drive == 0 ? "F" : "R"}';
+      } else {
+        _statusText = 'Failed to mount $name';
+      }
+    });
+  }
+
+  Future<bool> _waitForPrompt({int timeoutMs = 12000}) async {
+    final start = DateTime.now().millisecondsSinceEpoch;
+    while (DateTime.now().millisecondsSinceEpoch - start < timeoutMs) {
+      final lines = _snapshot.extractScreenText().split('\n').map((l) => l.trim()).where((l) => l.isNotEmpty).toList();
+      final last = lines.isNotEmpty ? lines.last : '';
+      if (last == 'READY' || last == ':') return true;
+      await Future.delayed(const Duration(milliseconds: 60));
+    }
+    return false;
+  }
+
+  Future<void> _launchPreset(WangPreset preset) async {
+    if (_isFeeding) return;
+    setState(() { _presetInstructions = preset.instructions; _statusText = 'Cold booting for ${preset.label}...'; });
+    _ffi.triggerReset(hardReset: true);
+    await Future.delayed(const Duration(milliseconds: 250));
+    await _waitForPrompt();
+    try {
+      if (!await _mountBundledAsset(0, preset.diskAsset)) return;
+      setState(() => _statusText = 'Loading ${preset.program}...');
+      await _feedText('LOAD DC F "${preset.program}"\n');
+      await Future.delayed(const Duration(milliseconds: 150));
+      if (await _waitForPrompt()) {
+        await _feedText('RUN\n');
+        setState(() => _statusText = 'Running ${preset.label}');
+      }
+    } catch (_) {
+      setState(() => _statusText = 'Error loading ${preset.diskAsset}');
+    }
+  }
+
+  void _openDiskSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: const Color(0xFF121812),
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('VIRTUAL FLOPPY DRIVES (.WVD)', style: TextStyle(color: Color(0xFF00FF66), fontFamily: 'monospace', fontWeight: FontWeight.bold)),
+            const SizedBox(height: 12),
+            for (final drive in <int>[0, 1]) ...[
+              Text('Drive ${drive == 0 ? "F (0)" : "R (1)"}: ${drive == 0 ? _driveFLabel : _driveRLabel}', style: const TextStyle(fontFamily: 'monospace', fontSize: 12)),
+              const SizedBox(height: 6),
+              Row(children: [
+                Expanded(
+                  child: DropdownButtonFormField<String>(
+                    isExpanded: true,
+                    hint: const Text('Mount Bundled Disk...'),
+                    items: kBundledDisks.map((d) => DropdownMenuItem(value: d, child: Text(d))).toList(),
+                    onChanged: (val) async { if (val != null) { Navigator.pop(ctx); await _mountBundledAsset(drive, val); } },
+                  ),
+                ),
+                const SizedBox(width: 8),
+                OutlinedButton(onPressed: () async { Navigator.pop(ctx); await _pickExternalDisk(drive); }, child: const Text('FILE')),
+                IconButton(
+                  icon: const Icon(Icons.eject, color: Colors.redAccent),
+                  onPressed: () {
+                    _ffi.ejectDisk(drive);
+                    setState(() {
+                      if (drive == 0) _driveFLabel = 'Empty';
+                      if (drive == 1) _driveRLabel = 'Empty';
+                      _statusText = 'Ejected Drive ${drive == 0 ? "F" : "R"}';
+                    });
+                    Navigator.pop(ctx);
+                  },
+                ),
+              ]),
+              const SizedBox(height: 12),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _editKeyDialog(int bankIdx, int keyIdx) async {
+    final current = _banks[bankIdx][keyIdx];
+    final labelCtrl = TextEditingController(text: current.label);
+    final subCtrl = TextEditingController(text: current.sublabel);
+    final macroCtrl = TextEditingController(text: current.macro ?? '');
+    int? selectedKeycode = current.keycode;
+    int selectedColor = current.colorHex;
+    bool isMacro = current.macro != null && current.macro!.isNotEmpty;
+
+    final specialChoices = <MapEntry<String, int>>[
+      const MapEntry('RETURN (13)', 13), const MapEntry('BACKSPACE (8)', 8), const MapEntry('SPACE (32)', 32),
+      const MapEntry('EDIT (0xF0)', 0xF0), const MapEntry('HALT / STEP (0x0200)', 0x0200), const MapEntry('SOFT RESET (0x0201)', 0x0201),
+      const MapEntry('UP ARROW (0x81)', 0x81), const MapEntry('DOWN ARROW (0x82)', 0x82),
+      const MapEntry('LEFT ARROW (0x83)', 0x83), const MapEntry('RIGHT ARROW (0x84)', 0x84),
+    ];
+
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDlgState) => AlertDialog(
+          backgroundColor: const Color(0xFF141A14),
+          title: Text('Customize Key #${keyIdx + 1}', style: const TextStyle(color: Color(0xFF00FF66), fontFamily: 'monospace')),
+          content: SingleChildScrollView(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              TextField(controller: labelCtrl, decoration: const InputDecoration(labelText: 'Key Label')),
+              TextField(controller: subCtrl, decoration: const InputDecoration(labelText: 'Sub-label')),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                children: kKeyColors.map((hex) => GestureDetector(
+                  onTap: () => setDlgState(() => selectedColor = hex),
+                  child: Container(
+                    width: 28, height: 28,
+                    decoration: BoxDecoration(color: Color(hex), shape: BoxShape.circle, border: Border.all(color: selectedColor == hex ? const Color(0xFF00FF66) : Colors.white24, width: selectedColor == hex ? 2.5 : 1)),
+                  ),
+                )).toList(),
+              ),
+              SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Send Text / Command Macro'), value: isMacro, onChanged: (val) => setDlgState(() => isMacro = val)),
+              if (isMacro)
+                TextField(controller: macroCtrl, decoration: const InputDecoration(labelText: 'Macro Text (use \\n for Enter)'))
+              else
+                DropdownButtonFormField<int>(
+                  initialValue: specialChoices.any((e) => e.value == selectedKeycode) ? selectedKeycode : null,
+                  hint: Text('Code: ${selectedKeycode ?? "Pick"}'),
+                  items: specialChoices.map((e) => DropdownMenuItem(value: e.value, child: Text(e.key))).toList(),
+                  onChanged: (v) => setDlgState(() => selectedKeycode = v),
+                ),
+            ]),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('CANCEL')),
+            FilledButton(
+              onPressed: () {
+                final rawMacro = macroCtrl.text.replaceAll(r'\n', '\n');
+                final newLabel = labelCtrl.text.trim().isEmpty ? (isMacro ? 'MACRO' : '?') : labelCtrl.text.trim();
+                int? finalCode = selectedKeycode;
+                if (!isMacro && finalCode == null && newLabel.length == 1) finalCode = newLabel.toUpperCase().codeUnitAt(0);
+                setState(() {
+                  _banks[bankIdx][keyIdx] = WangKeyDef(label: newLabel, sublabel: subCtrl.text.trim(), keycode: isMacro ? null : (finalCode ?? 32), macro: isMacro ? rawMacro : null, colorHex: selectedColor);
+                });
+                _saveBanks();
+                Navigator.pop(ctx);
+              },
+              child: const Text('SAVE'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCrtPane() {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        WangCrtWidget(snapshot: _snapshot, chargen: _chargen),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(child: Text(_statusText, style: const TextStyle(color: Color(0xFF77AA77), fontFamily: 'monospace', fontSize: 12), overflow: TextOverflow.ellipsis)),
+              const Text('Swipe banks • Hold key to edit', style: TextStyle(color: Color(0xFF557755), fontFamily: 'monospace', fontSize: 11)),
+            ],
+          ),
+        ),
+        if (_presetInstructions != null)
+          Container(
+            width: double.infinity,
+            margin: const EdgeInsets.only(bottom: 6),
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(color: const Color(0xFF071409), border: Border.all(color: const Color(0xFF1E592C)), borderRadius: BorderRadius.circular(6)),
+            child: Text(_presetInstructions!, style: const TextStyle(color: Color(0xFF98FFB0), fontFamily: 'monospace', fontSize: 11)),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildKeypadPane() {
+    return Column(
+      children: [
+        Row(
+          children: List.generate(_bankNames.length, (i) {
+            final active = _selectedBank == i;
+            return Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    backgroundColor: active ? const Color(0xFF153822) : const Color(0xFF111511),
+                    side: BorderSide(color: active ? const Color(0xFF00FF66) : const Color(0xFF2B3A2B)),
+                  ),
+                  onPressed: () {
+                    setState(() => _selectedBank = i);
+                    _pageController.animateToPage(i, duration: const Duration(milliseconds: 220), curve: Curves.easeOut);
+                  },
+                  child: Text(_bankNames[i], style: TextStyle(fontFamily: 'monospace', fontSize: 11, fontWeight: FontWeight.bold, color: active ? const Color(0xFF00FF66) : const Color(0xFF88AA88))),
+                ),
+              ),
+            );
+          }),
+        ),
+        const SizedBox(height: 6),
+        Expanded(
+          child: PageView.builder(
+            controller: _pageController,
+            itemCount: _banks.length,
+            onPageChanged: (idx) => setState(() => _selectedBank = idx),
+            itemBuilder: (ctx, bankIdx) {
+              final bankKeys = _banks[bankIdx];
+              return LayoutBuilder(
+                builder: (ctx, constraints) {
+                  const sp = 6.0;
+                  final w = (constraints.maxWidth - sp * 3) / 4;
+                  final h = (constraints.maxHeight - sp * 3) / 4;
+                  final ratio = (h > 10) ? (w / h) : 1.35;
+                  return GridView.builder(
+                    physics: const NeverScrollableScrollPhysics(),
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 4, crossAxisSpacing: sp, mainAxisSpacing: sp, childAspectRatio: ratio),
+                    itemCount: 16,
+                    itemBuilder: (ctx, idx) {
+                      final key = bankKeys[idx];
+                      return Material(
+                        color: Color(key.colorHex),
+                        borderRadius: BorderRadius.circular(8),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(8),
+                          onTap: () => _pressKeyDef(key),
+                          onLongPress: () => _editKeyDialog(bankIdx, idx),
+                          child: Container(
+                            decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(color: const Color(0xFF00FF66).withValues(alpha: 0.35))),
+                            padding: const EdgeInsets.all(4),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                FittedBox(fit: BoxFit.scaleDown, child: Text(key.label, style: const TextStyle(color: Color(0xFF00FF66), fontFamily: 'monospace', fontWeight: FontWeight.bold, fontSize: 16))),
+                                if (key.sublabel.isNotEmpty) ...[
+                                  const SizedBox(height: 2),
+                                  FittedBox(fit: BoxFit.scaleDown, child: Text(key.sublabel, style: const TextStyle(color: Color(0xFF77BB88), fontFamily: 'monospace', fontSize: 9))),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  );
+                },
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
+
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: const Color(0xFF0E140E),
+        title: const Text('WANG 2200T', style: TextStyle(color: Color(0xFF00FF66), fontFamily: 'monospace', fontWeight: FontWeight.bold, fontSize: 16)),
+        actions: [
+          IconButton(tooltip: 'Floppy Drives (.wvd)', icon: const Icon(Icons.save, color: Color(0xFF00FF66)), onPressed: _openDiskSheet),
+          IconButton(
+            tooltip: 'System Keyboard',
+            icon: const Icon(Icons.keyboard, color: Color(0xFF00FF66)),
+            onPressed: () {
+              _kbdFocus.unfocus();
+              Future.microtask(() {
+                if (!mounted) return;
+                FocusScope.of(context).requestFocus(_kbdFocus);
+                SystemChannels.textInput.invokeMethod('TextInput.show');
+              });
+            },
+          ),
+          IconButton(
+            tooltip: _isTurbo ? 'Turbo ON' : '1x Realtime',
+            icon: Icon(Icons.bolt, color: _isTurbo ? const Color(0xFF00FF66) : Colors.grey),
+            onPressed: () {
+              setState(() {
+                _isTurbo = !_isTurbo;
+                _ffi.setTurbo(_isTurbo);
+                _statusText = _isTurbo ? 'Turbo Speed ON' : '1x Realtime Speed';
+              });
+            },
+          ),
+          PopupMenuButton<String>(
+            icon: const Icon(Icons.menu, color: Color(0xFF00FF66)),
+            tooltip: 'Menu',
+            onSelected: (val) async {
+              if (val == 'cold_reset') {
+                _ffi.triggerReset(hardReset: true);
+                setState(() { _presetInstructions = null; _statusText = 'Cold Rebooted'; });
+              } else if (val == 'copy_crt') {
+                await Clipboard.setData(ClipboardData(text: _snapshot.extractScreenText()));
+                setState(() => _statusText = 'Copied CRT text');
+              } else if (val == 'reset_keys') {
+                setState(() => _banks = defaultKeyBanks());
+                await _saveBanks();
+                setState(() => _statusText = 'Keypad reset to defaults');
+              } else if (val == 'about') {
+                showDialog<void>(
+                  context: context,
+                  builder: (ctx) => AlertDialog(
+                    backgroundColor: const Color(0xFF121812),
+                    title: const Text('About Wang 2200 Mobile', style: TextStyle(color: Color(0xFF00FF66), fontFamily: 'monospace')),
+                    content: const SingleChildScrollView(
+                      child: Text(
+                        'Core Emulator Attribution:\nBuilt on wangemu (://github.com), the Wang 2200 Computer Emulator created by Jim Battle (wang2200.org), with macOS & printer contributions by Paul Heller.\n\n'
+                        'License:\nOriginal emulator core and character ROM bitmaps are released under the MIT License (Copyright © 2019 Jim Battle). All original copyright and license notices are preserved in the repository.\n\n'
+                        'AI Disclosure:\nThe Flutter mobile wrapper, Dart FFI bridge, CRT renderer, customizable 4×4 keypad, and virtual disk interface were created with the assistance of AI.',
+                        style: TextStyle(fontSize: 13, height: 1.45),
+                      ),
+                    ),
+                    actions: [FilledButton(onPressed: () => Navigator.pop(ctx), child: const Text('CLOSE'))],
+                  ),
+                );
+              } else {
+                final preset = kPresets.firstWhere((p) => p.id == val);
+                await _launchPreset(preset);
+              }
+            },
+            itemBuilder: (ctx) => <PopupMenuEntry<String>>[
+              ...kPresets.map((p) => PopupMenuItem<String>(value: p.id, child: Text('Play: ${p.label}'))),
+              const PopupMenuDivider(),
+              const PopupMenuItem<String>(value: 'copy_crt', child: Text('Copy CRT Text')),
+              const PopupMenuItem<String>(value: 'cold_reset', child: Text('Cold Reboot')),
+              const PopupMenuItem<String>(value: 'reset_keys', child: Text('Reset 4×4 Keypad')),
+              const PopupMenuDivider(),
+              const PopupMenuItem<String>(value: 'about', child: Text('About')),
+            ],
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          child: Column(
+            children: [
+              SizedBox(
+                height: 0,
+                width: 0,
+                child: TextField(
+                  controller: _kbdController,
+                  focusNode: _kbdFocus,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  textCapitalization: TextCapitalization.characters,
+                  onChanged: (val) {
+                    if (val.isEmpty) return;
+                    final code = val.characters.last.toUpperCase().codeUnitAt(0);
+                    if (code >= 32 && code <= 126) _ffi.sendKeystroke(code);
+                    _kbdController.clear();
+                  },
+                  onSubmitted: (String value) {
+                    _ffi.sendKeystroke(13);
+                    _kbdFocus.requestFocus();
+                  },
+                ),
+              ),
+              Expanded(
+                child: isLandscape
+                    ? Row(children: [
+                        Expanded(flex: 11, child: SingleChildScrollView(child: _buildCrtPane())),
+                        const SizedBox(width: 10),
+                        Expanded(flex: 9, child: _buildKeypadPane()),
+                      ])
+                    : Column(children: [
+                        _buildCrtPane(),
+                        Expanded(child: _buildKeypadPane()),
+                      ]),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
