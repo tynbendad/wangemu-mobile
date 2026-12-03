@@ -34,7 +34,7 @@ void main() {
     WangFfi.instance.sendKeystroke(13);
 
     WangFfi.instance.setTurbo(true);
-    for (int i = 0; i < 30; i++) {
+    for (int i = 0; i < 60; i++) {
       await tester.pump(const Duration(milliseconds: 50));
     }
 
