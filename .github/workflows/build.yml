@@ -1,15 +1,16 @@
-name: Build Wang 2200 Mobile (Android & iOS)
+name: Build & Release Wang 2200 Mobile
 
 on:
   push:
     branches: [ main, master ]
-  pull_request:
-    branches: [ main, master ]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   android:
-    name: Build Android APK & Run Core Tests
+    name: Build Android Release APK
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -24,26 +25,32 @@ jobs:
           channel: 'stable'
           cache: true
 
-      - name: Build native core for Linux test runner
+      - name: Build native core & run tests
         run: |
           cmake -S native -B native/build -GNinja
           cmake --build native/build
+          LD_LIBRARY_PATH=$PWD/native/build flutter test
 
-      - name: Run Flutter + C++ FFI boot tests
-        run: LD_LIBRARY_PATH=$PWD/native/build flutter test
+      - name: Build Android Release APK
+        run: flutter build apk --release
 
-      - name: Build Android Debug APK
-        run: flutter build apk --debug
-
-      - name: Upload Android APK artifact
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: wangemu-android-debug
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          name: wangemu-android-release
+          path: build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Publish APK to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Latest Build
+          files: build/app/outputs/flutter-apk/app-release.apk
 
   ios:
-    name: Build Unsigned iOS Simulator App
+    name: Build Unsigned iOS IPA
     runs-on: macos-latest
+    needs: android
     steps:
       - uses: actions/checkout@v4
 
@@ -52,14 +59,17 @@ jobs:
           channel: 'stable'
           cache: true
 
-      - name: Install Flutter dependencies
-        run: flutter pub get
+      - name: Build unsigned iOS device app
+        run: |
+          flutter pub get
+          flutter build ios --release --no-codesign
+          mkdir -p Payload
+          cp -r build/ios/iphoneos/Runner.app Payload/
+          zip -qr wangemu-ios-unsigned.ipa Payload
 
-      - name: Build iOS Simulator app (no signing required)
-        run: flutter build ios --simulator --no-codesign
-
-      - name: Upload iOS Simulator .app artifact
-        uses: actions/upload-artifact@v4
+      - name: Publish Unsigned IPA to GitHub Releases
+        uses: softprops/action-gh-release@v2
         with:
-          name: wangemu-ios-simulator
-          path: build/ios/iphonesimulator/Runner.app
+          tag_name: latest
+          name: Latest Build
+          files: wangemu-ios-unsigned.ipa
