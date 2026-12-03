@@ -1,0 +1,13 @@
+name: wangemu_core
+description: Native C++ Wang 2200 emulator core
+version: 0.1.0
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+  flutter: '>=3.24.0'
+
+flutter:
+  plugin:
+    platforms:
+      ios:
+        ffiPlugin: true

@@ -618,6 +618,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "15.4.0"
+  wangemu_core:
+    dependency: "direct main"
+    description:
+      path: native
+      relative: true
+    source: path
+    version: "0.1.0"
   web:
     dependency: transitive
     description:

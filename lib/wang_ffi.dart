@@ -103,7 +103,7 @@ class WangFfi {
 
   WangFfi._internal() {
     if (Platform.isIOS || Platform.isMacOS) {
-      _lib = ffi.DynamicLibrary.process();
+      _lib = ffi.DynamicLibrary.open('wangemu_core.framework/wangemu_core');
     } else if (Platform.isAndroid || Platform.isLinux) {
       _lib = ffi.DynamicLibrary.open('libwangemu.so');
     } else {
