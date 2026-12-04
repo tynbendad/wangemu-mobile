@@ -30,6 +30,9 @@ typedef _GetChargenDart = ffi.Pointer<ffi.Uint8> Function();
 typedef _SetTurboNative = ffi.Void Function(ffi.Int32 enabled);
 typedef _SetTurboDart = void Function(int enabled);
 
+typedef _SetSpeedModeNative = ffi.Void Function(ffi.Int32 mode);
+typedef _SetSpeedModeDart = void Function(int mode);
+
 typedef _TriggerResetNative = ffi.Void Function(ffi.Int32 hardReset);
 typedef _TriggerResetDart = void Function(int hardReset);
 
@@ -86,6 +89,7 @@ class WangFfi {
   late final _GetCrtStateDart _getCrtState;
   late final _GetChargenDart _getChargen;
   late final _SetTurboDart _setTurbo;
+  late final _SetSpeedModeDart _setSpeedMode;
   late final _TriggerResetDart _triggerReset;
   late final _SendKeystrokeDart _sendKeystroke;
   late final _MountDiskDart _mountDisk;
@@ -115,6 +119,7 @@ class WangFfi {
     _getCrtState = _lib.lookupFunction<_GetCrtStateNative, _GetCrtStateDart>('emu_get_crt_state');
     _getChargen = _lib.lookupFunction<_GetChargenNative, _GetChargenDart>('get_chargen_ptr');
     _setTurbo = _lib.lookupFunction<_SetTurboNative, _SetTurboDart>('set_turbo');
+    _setSpeedMode = _lib.lookupFunction<_SetSpeedModeNative, _SetSpeedModeDart>('set_speed_mode');
     _triggerReset = _lib.lookupFunction<_TriggerResetNative, _TriggerResetDart>('trigger_reset');
     _sendKeystroke = _lib.lookupFunction<_SendKeystrokeNative, _SendKeystrokeDart>('send_keystroke');
     _mountDisk = _lib.lookupFunction<_MountDiskNative, _MountDiskDart>('mount_disk');
@@ -173,7 +178,8 @@ class WangFfi {
   }
 
   void sendKeystroke(int keycode) => _sendKeystroke(keycode);
-  void setTurbo(bool enabled) => _setTurbo(enabled ? 1 : 0);
+  void setTurbo(bool enabled) => _setTurbo(enabled ? 2 : 0);
+  void setSpeedMode(int mode) => _setSpeedMode(mode);
   void triggerReset({bool hardReset = true}) => _triggerReset(hardReset ? 1 : 0);
 
   bool mountDisk(int drive, String path) {

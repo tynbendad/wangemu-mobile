@@ -18,18 +18,9 @@ void main() {
 const List<String> kBundledDisks = [
   'best_of_BD_fules.wvd',
   'gamesall.wvd',
-  'games.wvd',
   'more_games.wvd',
-  'basbol-boot-droz08.wvd',
-  'basbol-boot-droz05.wvd',
-  '2200T_diagnostics-701-2046C.wvd',
-  'diagnostics.wvd',
-  'libraries.wvd',
   'stuff.wvd',
   'blank.wvd',
-  'mvp-boot-3.5.wvd',
-  'mvp-boot-3.4.wvd',
-  'vp-boot-2.4.wvd',
 ];
 
 const List<int> kKeyColors = [
@@ -42,13 +33,13 @@ const List<int> kKeyColors = [
 ];
 
 class WangKeyDef {
-  String label;
-  String sublabel;
-  int? keycode;
-  String? macro;
-  int colorHex;
+  final String label;
+  final String sublabel;
+  final int? keycode;
+  final String? macro;
+  final int colorHex;
 
-  WangKeyDef({
+  const WangKeyDef({
     required this.label,
     this.sublabel = '',
     this.keycode,
@@ -79,6 +70,7 @@ class WangPreset {
   final String diskAsset;
   final String program;
   final String instructions;
+  final List<WangKeyDef>? customKeypad;
 
   const WangPreset({
     required this.id,
@@ -86,6 +78,7 @@ class WangPreset {
     required this.diskAsset,
     required this.program,
     required this.instructions,
+    this.customKeypad,
   });
 }
 
@@ -96,7 +89,25 @@ const List<WangPreset> kPresets = [
     diskAsset: 'best_of_BD_fules.wvd',
     program: 'ADVENTUR',
     instructions:
-        'Adventure (B&D Fules, 1981)\n• Move: 8=Up, 2=Down, 4=Left, 6=Right, 5=Stop\n• A=Decoy, S=Sword, D=Defend, F=Pesticide, H=Hypnotize',
+        'Adventure (B&D Fules, 1981)\n• Find the grail and escape with it.\n• Beware of bats, wyverns and dragons.',
+    customKeypad: [
+      WangKeyDef(label: '7', keycode: 55),
+      WangKeyDef(label: '8', sublabel: 'UP', keycode: 56, colorHex: 0xFF1E3524),
+      WangKeyDef(label: '9', keycode: 57),
+      WangKeyDef(label: 'A', sublabel: 'DECOY', keycode: 65, colorHex: 0xFF2B2214),
+      WangKeyDef(label: '4', sublabel: 'LEFT', keycode: 52, colorHex: 0xFF1E3524),
+      WangKeyDef(label: '5', sublabel: 'ACT/FIRE', keycode: 53, colorHex: 0xFF2E1E1E),
+      WangKeyDef(label: '6', sublabel: 'RIGHT', keycode: 54, colorHex: 0xFF1E3524),
+      WangKeyDef(label: 'S', sublabel: 'SWORD', keycode: 83, colorHex: 0xFF2B2214),
+      WangKeyDef(label: '1', sublabel: 'L-CHUTE', keycode: 49),
+      WangKeyDef(label: '2', sublabel: 'DOWN', keycode: 50, colorHex: 0xFF1E3524),
+      WangKeyDef(label: '3', sublabel: 'R-CHUTE', keycode: 51),
+      WangKeyDef(label: 'D', sublabel: 'DEFEND', keycode: 68, colorHex: 0xFF2B2214),
+      WangKeyDef(label: 'F', sublabel: 'SPRAY', keycode: 70, colorHex: 0xFF2B2214),
+      WangKeyDef(label: 'H', sublabel: 'HYPNO', keycode: 72, colorHex: 0xFF2B2214),
+      WangKeyDef(label: 'F9', sublabel: 'REINCARNATE', keycode: 265, colorHex: 0xFF2B2214),
+      WangKeyDef(label: 'R', keycode: 82, colorHex: 0xFF2B2214),
+    ],
   ),
   WangPreset(
     id: 'skydive',
@@ -104,7 +115,25 @@ const List<WangPreset> kPresets = [
     diskAsset: 'best_of_BD_fules.wvd',
     program: 'SKY-DIVE',
     instructions:
-        'Sky Dive (B&D Fules, 1981)\n• Any key = jump / open chute\n• 1 = float left, 3 = float right',
+        'Sky Dive (B&D Fules, 1981)\n• Parachute onto the target.',
+    customKeypad: [
+      WangKeyDef(label: '7', keycode: 55),
+      WangKeyDef(label: 'SPACE', sublabel: 'JUMP', keycode: 32, colorHex: 0xFF2E1E1E),
+      WangKeyDef(label: '9', keycode: 57),
+      WangKeyDef(label: 'RETURN', sublabel: 'ENTER', keycode: 13, colorHex: 0xFF1E3524),
+      WangKeyDef(label: '4', keycode: 52),
+      WangKeyDef(label: 'SPACE', sublabel: 'CHUTE', keycode: 32, colorHex: 0xFF2E1E1E),
+      WangKeyDef(label: '6', keycode: 54),
+      WangKeyDef(label: '0', keycode: 48),
+      WangKeyDef(label: '1', sublabel: 'FLOAT L', keycode: 49, colorHex: 0xFF1E3524),
+      WangKeyDef(label: '2', keycode: 50),
+      WangKeyDef(label: '3', sublabel: 'FLOAT R', keycode: 51, colorHex: 0xFF1E3524),
+      WangKeyDef(label: '5', keycode: 53),
+      WangKeyDef(label: 'A', keycode: 65),
+      WangKeyDef(label: 'S', keycode: 83),
+      WangKeyDef(label: 'D', keycode: 68),
+      WangKeyDef(label: 'F', keycode: 70),
+    ],
   ),
   WangPreset(
     id: 'depthcharge',
@@ -112,47 +141,87 @@ const List<WangPreset> kPresets = [
     diskAsset: 'best_of_BD_fules.wvd',
     program: 'DEPTH CH',
     instructions:
-        'Depth Charge (B&D Fules, 1981)\n• 4 = Left, 6 = Right, 5 = Drop depth charge',
+        'Depth Charge (B&D Fules, 1981)\n• Attack subs and avoid their torpedoes.',
+    customKeypad: [
+      WangKeyDef(label: '7', keycode: 55),
+      WangKeyDef(label: '8', keycode: 56),
+      WangKeyDef(label: '9', keycode: 57),
+      WangKeyDef(label: 'SPACE', sublabel: 'START', keycode: 32, colorHex: 0xFF2E1E1E),
+      WangKeyDef(label: '4', sublabel: 'LEFT', keycode: 52, colorHex: 0xFF1E3524),
+      WangKeyDef(label: '5', sublabel: 'FIRE', keycode: 53, colorHex: 0xFF2E1E1E),
+      WangKeyDef(label: '6', sublabel: 'RIGHT', keycode: 54, colorHex: 0xFF1E3524),
+      WangKeyDef(label: '0', keycode: 48),
+      WangKeyDef(label: '1', keycode: 49),
+      WangKeyDef(label: '2', sublabel: 'STOP', keycode: 50, colorHex: 0xFF1E3524),
+      WangKeyDef(label: '3', keycode: 51),
+      WangKeyDef(label: 'RETURN', sublabel: 'ENTER', keycode: 13),
+      WangKeyDef(label: 'A', keycode: 65),
+      WangKeyDef(label: 'S', keycode: 83),
+      WangKeyDef(label: 'D', keycode: 68),
+      WangKeyDef(label: 'F', keycode: 70),
+    ],
   ),
 ];
 
 List<List<WangKeyDef>> defaultKeyBanks() => [
+      // Bank 0: GAME (Default game controls)
       [
         WangKeyDef(label: '7', keycode: 55),
-        WangKeyDef(label: '8', sublabel: 'UP', keycode: 56, colorHex: 0xFF1E3524),
+        WangKeyDef(label: '8', sublabel: 'UP', keycode: 56),
         WangKeyDef(label: '9', keycode: 57),
-        WangKeyDef(label: 'A', sublabel: 'DECOY', keycode: 65, colorHex: 0xFF2B2214),
-        WangKeyDef(label: '4', sublabel: 'LEFT', keycode: 52, colorHex: 0xFF1E3524),
-        WangKeyDef(label: '5', sublabel: 'ACT/FIRE', keycode: 53, colorHex: 0xFF2E1E1E),
-        WangKeyDef(label: '6', sublabel: 'RIGHT', keycode: 54, colorHex: 0xFF1E3524),
-        WangKeyDef(label: 'S', sublabel: 'SWORD', keycode: 83, colorHex: 0xFF2B2214),
-        WangKeyDef(label: '1', sublabel: 'L-CHUTE', keycode: 49),
-        WangKeyDef(label: '2', sublabel: 'DOWN', keycode: 50, colorHex: 0xFF1E3524),
-        WangKeyDef(label: '3', sublabel: 'R-CHUTE', keycode: 51),
-        WangKeyDef(label: 'D', sublabel: 'DEFEND', keycode: 68, colorHex: 0xFF2B2214),
+        WangKeyDef(label: 'SPACE', sublabel: 'ACTION', keycode: 32),
+        WangKeyDef(label: '4', sublabel: 'LEFT', keycode: 52),
+        WangKeyDef(label: '5', sublabel: 'ACTION', keycode: 53),
+        WangKeyDef(label: '6', sublabel: 'RIGHT', keycode: 54),
+        WangKeyDef(label: 'S', keycode: 83),
+        WangKeyDef(label: '1', keycode: 49),
+        WangKeyDef(label: '2', sublabel: 'DOWN', keycode: 50),
+        WangKeyDef(label: '3', keycode: 51),
+        WangKeyDef(label: 'D', keycode: 68),
         WangKeyDef(label: '0', keycode: 48),
-        WangKeyDef(label: 'F', sublabel: 'SPRAY', keycode: 70, colorHex: 0xFF2B2214),
-        WangKeyDef(label: 'H', sublabel: 'HYPNO', keycode: 72, colorHex: 0xFF2B2214),
+        WangKeyDef(label: 'F', keycode: 70),
+        WangKeyDef(label: 'H', keycode: 72),
+        WangKeyDef(label: 'RETURN', sublabel: 'ENTER', keycode: 13),
+      ],
+      // Bank 1: NUMPAD (Consistent number pad)
+      [
+        WangKeyDef(label: '7', keycode: 55),
+        WangKeyDef(label: '8', keycode: 56),
+        WangKeyDef(label: '9', keycode: 57),
+        WangKeyDef(label: '+', keycode: 43),
+        WangKeyDef(label: '4', keycode: 52),
+        WangKeyDef(label: '5', keycode: 53),
+        WangKeyDef(label: '6', keycode: 54),
+        WangKeyDef(label: '-', keycode: 45),
+        WangKeyDef(label: '1', keycode: 49),
+        WangKeyDef(label: '2', keycode: 50),
+        WangKeyDef(label: '3', keycode: 51),
+        WangKeyDef(label: '*', keycode: 42),
+        WangKeyDef(label: '0', keycode: 48),
+        WangKeyDef(label: '.', keycode: 46),
+        WangKeyDef(label: '/', keycode: 47),
         WangKeyDef(label: 'RETURN', sublabel: 'ENTER', keycode: 13, colorHex: 0xFF1E3524),
       ],
+      // Bank 2: BASIC / SYS
       [
-        WangKeyDef(label: 'RUN', macro: 'RUN\n', colorHex: 0xFF1E3524),
-        WangKeyDef(label: 'LIST', macro: 'LIST\n'),
-        WangKeyDef(label: 'CAT F', sublabel: 'LIST DC F', macro: 'LIST DC F\n'),
-        WangKeyDef(label: 'CLEAR', macro: 'CLEAR\n', colorHex: 0xFF2E1E1E),
+        WangKeyDef(label: 'RUN (exec)', macro: 'RUN\n', colorHex: 0xFF1E3524),
+        WangKeyDef(label: 'LIST (exec)', macro: 'LIST\n'),
+        WangKeyDef(label: 'LIST DC F (exec)', macro: 'LIST DC F\n'),
+        WangKeyDef(label: 'CLEAR (exec)', macro: 'CLEAR\n', colorHex: 0xFF2E1E1E),
         WangKeyDef(label: 'LOAD DC F', macro: 'LOAD DC F "'),
         WangKeyDef(label: 'SAVE DC F', macro: 'SAVE DC F "'),
         WangKeyDef(label: 'PRINT', macro: 'PRINT '),
         WangKeyDef(label: 'EDIT', sublabel: '0xF0', keycode: 0xF0, colorHex: 0xFF162838),
-        WangKeyDef(label: '↑', keycode: 0x81),
-        WangKeyDef(label: '↓', keycode: 0x82),
-        WangKeyDef(label: '←', keycode: 0x83),
-        WangKeyDef(label: '→', keycode: 0x84),
+        WangKeyDef(label: 'CLEAR', keycode: 0x81),
+        WangKeyDef(label: 'RUN', keycode: 0x82),
+        WangKeyDef(label: 'RENUMBER', keycode: 0x83),
+        WangKeyDef(label: 'CONTINUE', keycode: 0x84),
         WangKeyDef(label: 'HALT', sublabel: 'STEP', keycode: 0x0200, colorHex: 0xFF2B2214),
         WangKeyDef(label: 'RESET', sublabel: 'SOFT', keycode: 0x0201, colorHex: 0xFF2E1E1E),
         WangKeyDef(label: 'BS', sublabel: 'DEL', keycode: 8),
         WangKeyDef(label: 'RETURN', sublabel: 'ENTER', keycode: 13, colorHex: 0xFF1E3524),
       ],
+      // Bank 3: CUSTOM 4x4
       List.generate(
         16,
         (i) => WangKeyDef(
@@ -171,7 +240,7 @@ class WangEmuApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Wang 2200',
+      title: 'Emu 2200T',
       debugShowCheckedModeBanner: false,
       theme: ThemeData.dark().copyWith(
         scaffoldBackgroundColor: const Color(0xFF0C0F0C),
@@ -189,13 +258,13 @@ class EmulatorScreen extends StatefulWidget {
   State<EmulatorScreen> createState() => _EmulatorScreenState();
 }
 
-class _EmulatorScreenState extends State<EmulatorScreen> with SingleTickerProviderStateMixin {
+class _EmulatorScreenState extends State<EmulatorScreen> with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   final WangFfi _ffi = WangFfi.instance;
   late final Ticker _ticker;
   late Uint8List _chargen;
   CrtSnapshot _snapshot = CrtSnapshot(cols: 64, rows: 16, cursX: 0, cursY: 0, dingCount: 0, buffer: Uint8List(64 * 16));
 
-  bool _isTurbo = false;
+  int _speedMode = 0; // 0 = 1x, 1 = 2x, 2 = Turbo
   bool _isFeeding = false;
   String _statusText = 'Wang 2200T Ready';
   String? _presetInstructions;
@@ -204,9 +273,23 @@ class _EmulatorScreenState extends State<EmulatorScreen> with SingleTickerProvid
   int _lastDingCount = 0;
 
   int _selectedBank = 0;
+  int _gameCycleIndex = 0;
   late final PageController _pageController;
-  final List<String> _bankNames = ['GAME / NUM', 'BASIC / SYS', 'CUSTOM 4×4'];
+  final GlobalKey _pageViewKey = GlobalKey();
+  final List<String> _bankNames = ['GAME', 'NUMPAD', 'BASIC / SYS', 'CUSTOM'];
   List<List<WangKeyDef>> _banks = defaultKeyBanks();
+
+  String _getGameButtonText() {
+    if (_gameCycleIndex == 0) return 'GAME';
+    if (_gameCycleIndex > 0 && _gameCycleIndex <= kPresets.length) {
+      final label = kPresets[_gameCycleIndex - 1].label;
+      if (label == 'Adventure') return 'ADVENTURE';
+      if (label == 'Sky Dive') return 'SKY DIVE';
+      if (label == 'Depth Charge') return 'DEPTH CHG';
+      return label.toUpperCase();
+    }
+    return 'GAME';
+  }
 
   final TextEditingController _kbdController = TextEditingController();
   final FocusNode _kbdFocus = FocusNode();
@@ -214,6 +297,7 @@ class _EmulatorScreenState extends State<EmulatorScreen> with SingleTickerProvid
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _pageController = PageController(initialPage: _selectedBank);
     _ffi.ensureInitialized();
     _chargen = _ffi.getChargenRom();
@@ -232,7 +316,17 @@ class _EmulatorScreenState extends State<EmulatorScreen> with SingleTickerProvid
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive) {
+      if (_ticker.isTicking) _ticker.stop();
+    } else if (state == AppLifecycleState.resumed) {
+      if (!_ticker.isTicking) _ticker.start();
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _ticker.dispose();
     _pageController.dispose();
     _kbdController.dispose();
@@ -242,18 +336,18 @@ class _EmulatorScreenState extends State<EmulatorScreen> with SingleTickerProvid
 
   Future<void> _loadSavedBanks() async {
     final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString('wang_key_banks_v1');
+    final raw = prefs.getString('wang_key_banks_v2');
     if (raw == null) return;
     try {
       final decoded = jsonDecode(raw) as List<dynamic>;
       final loaded = decoded.map((bank) => (bank as List<dynamic>).map((item) => WangKeyDef.fromJson(item as Map<String, dynamic>)).toList()).toList();
-      if (loaded.length == 3 && loaded.every((b) => b.length == 16)) setState(() => _banks = loaded);
+      if (loaded.length == 4 && loaded.every((b) => b.length == 16)) setState(() => _banks = loaded);
     } catch (_) {}
   }
 
   Future<void> _saveBanks() async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('wang_key_banks_v1', jsonEncode(_banks.map((b) => b.map((k) => k.toJson()).toList()).toList()));
+    await prefs.setString('wang_key_banks_v2', jsonEncode(_banks.map((b) => b.map((k) => k.toJson()).toList()).toList()));
   }
 
   Future<void> _feedText(String text) async {
@@ -333,7 +427,19 @@ class _EmulatorScreenState extends State<EmulatorScreen> with SingleTickerProvid
 
   Future<void> _launchPreset(WangPreset preset) async {
     if (_isFeeding) return;
-    setState(() { _presetInstructions = preset.instructions; _statusText = 'Cold booting for ${preset.label}...'; });
+    final pIdx = kPresets.indexWhere((p) => p.id == preset.id);
+    if (pIdx >= 0) {
+      _gameCycleIndex = pIdx + 1;
+    }
+    setState(() {
+      _presetInstructions = preset.instructions;
+      if (preset.customKeypad != null) {
+        _banks[0] = List.from(preset.customKeypad!);
+        _selectedBank = 0;
+        _pageController.animateToPage(0, duration: const Duration(milliseconds: 220), curve: Curves.easeOut);
+      }
+      _statusText = 'Cold booting for ${preset.label}...';
+    });
     _ffi.triggerReset(hardReset: true);
     await Future.delayed(const Duration(milliseconds: 250));
     await _waitForPrompt();
@@ -398,7 +504,8 @@ class _EmulatorScreenState extends State<EmulatorScreen> with SingleTickerProvid
     );
   }
 
-  Future<void> _editKeyDialog(int bankIdx, int keyIdx) async {
+  Future<void> _editKeyDialog(int keyIdx) async {
+    final bankIdx = _selectedBank;
     final current = _banks[bankIdx][keyIdx];
     final labelCtrl = TextEditingController(text: current.label);
     final subCtrl = TextEditingController(text: current.sublabel);
@@ -412,6 +519,18 @@ class _EmulatorScreenState extends State<EmulatorScreen> with SingleTickerProvid
       const MapEntry('EDIT (0xF0)', 0xF0), const MapEntry('HALT / STEP (0x0200)', 0x0200), const MapEntry('SOFT RESET (0x0201)', 0x0201),
       const MapEntry('UP ARROW (0x81)', 0x81), const MapEntry('DOWN ARROW (0x82)', 0x82),
       const MapEntry('LEFT ARROW (0x83)', 0x83), const MapEntry('RIGHT ARROW (0x84)', 0x84),
+      ...List.generate(32, (i) {
+        String name = 'SF$i';
+        if (i == 8) name = 'SF8 (ERASE)';
+        else if (i == 9) name = 'SF9 (DELETE)';
+        else if (i == 10) name = 'SF10 (INSERT)';
+        else if (i == 11) name = 'SF11 (---->)';
+        else if (i == 12) name = 'SF12 (->)';
+        else if (i == 13) name = 'SF13 (<-)';
+        else if (i == 14) name = 'SF14 (<----)';
+        else if (i == 15) name = 'SF15 (RCL)';
+        return MapEntry('$name (0x${(0x0100 + i).toRadixString(16).toUpperCase()})', 0x0100 + i);
+      }),
     ];
 
     await showDialog<void>(
@@ -457,7 +576,11 @@ class _EmulatorScreenState extends State<EmulatorScreen> with SingleTickerProvid
                 if (!isMacro && finalCode == null && newLabel.length == 1) finalCode = newLabel.toUpperCase().codeUnitAt(0);
                 setState(() {
                   _banks[bankIdx][keyIdx] = WangKeyDef(label: newLabel, sublabel: subCtrl.text.trim(), keycode: isMacro ? null : (finalCode ?? 32), macro: isMacro ? rawMacro : null, colorHex: selectedColor);
+                  _selectedBank = bankIdx;
                 });
+                if (_pageController.hasClients) {
+                  _pageController.jumpToPage(bankIdx);
+                }
                 _saveBanks();
                 Navigator.pop(ctx);
               },
@@ -502,6 +625,7 @@ class _EmulatorScreenState extends State<EmulatorScreen> with SingleTickerProvid
         Row(
           children: List.generate(_bankNames.length, (i) {
             final active = _selectedBank == i;
+            final buttonText = (i == 0) ? _getGameButtonText() : _bankNames[i];
             return Expanded(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 2),
@@ -511,11 +635,47 @@ class _EmulatorScreenState extends State<EmulatorScreen> with SingleTickerProvid
                     backgroundColor: active ? const Color(0xFF153822) : const Color(0xFF111511),
                     side: BorderSide(color: active ? const Color(0xFF00FF66) : const Color(0xFF2B3A2B)),
                   ),
-                  onPressed: () {
-                    setState(() => _selectedBank = i);
-                    _pageController.animateToPage(i, duration: const Duration(milliseconds: 220), curve: Curves.easeOut);
+                  onPressed: () async {
+                    if (i == 0) {
+                      if (_selectedBank != 0) {
+                        setState(() => _selectedBank = 0);
+                        _pageController.animateToPage(0, duration: const Duration(milliseconds: 220), curve: Curves.easeOut);
+                      } else {
+                        _gameCycleIndex = (_gameCycleIndex + 1) % (kPresets.length + 1);
+                        if (_gameCycleIndex == 0) {
+                          setState(() {
+                            _banks[0] = defaultKeyBanks()[0];
+                            _statusText = 'Default Game Keypad';
+                          });
+                          await _saveBanks();
+                        } else {
+                          final preset = kPresets[_gameCycleIndex - 1];
+                          setState(() {
+                            if (preset.customKeypad != null) {
+                              _banks[0] = List.from(preset.customKeypad!);
+                            }
+                            _statusText = 'Game Keypad: ${preset.label}';
+                          });
+                          await _saveBanks();
+                        }
+                      }
+                    } else {
+                      setState(() => _selectedBank = i);
+                      _pageController.animateToPage(i, duration: const Duration(milliseconds: 220), curve: Curves.easeOut);
+                    }
                   },
-                  child: Text(_bankNames[i], style: TextStyle(fontFamily: 'monospace', fontSize: 11, fontWeight: FontWeight.bold, color: active ? const Color(0xFF00FF66) : const Color(0xFF88AA88))),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      buttonText,
+                      style: TextStyle(
+                        fontFamily: 'monospace',
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: active ? const Color(0xFF00FF66) : const Color(0xFF88AA88),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             );
@@ -524,6 +684,7 @@ class _EmulatorScreenState extends State<EmulatorScreen> with SingleTickerProvid
         const SizedBox(height: 6),
         Expanded(
           child: PageView.builder(
+            key: _pageViewKey,
             controller: _pageController,
             itemCount: _banks.length,
             onPageChanged: (idx) => setState(() => _selectedBank = idx),
@@ -547,7 +708,7 @@ class _EmulatorScreenState extends State<EmulatorScreen> with SingleTickerProvid
                         child: InkWell(
                           borderRadius: BorderRadius.circular(8),
                           onTap: () => _pressKeyDef(key),
-                          onLongPress: () => _editKeyDialog(bankIdx, idx),
+                          onLongPress: () => _editKeyDialog(idx),
                           child: Container(
                             decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(color: const Color(0xFF00FF66).withValues(alpha: 0.35))),
                             padding: const EdgeInsets.all(4),
@@ -577,12 +738,14 @@ class _EmulatorScreenState extends State<EmulatorScreen> with SingleTickerProvid
 
   @override
   Widget build(BuildContext context) {
-    final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
+    final mediaQuery = MediaQuery.of(context);
+    final isLandscape = mediaQuery.orientation == Orientation.landscape;
+    final isKeyboardOpen = mediaQuery.viewInsets.bottom > 0;
 
     return Scaffold(
       appBar: AppBar(
         backgroundColor: const Color(0xFF0E140E),
-        title: const Text('WANG 2200T', style: TextStyle(color: Color(0xFF00FF66), fontFamily: 'monospace', fontWeight: FontWeight.bold, fontSize: 16)),
+        title: const Text('EMU 2200T', style: TextStyle(color: Color(0xFF00FF66), fontFamily: 'monospace', fontWeight: FontWeight.bold, fontSize: 16)),
         actions: [
           IconButton(tooltip: 'Floppy Drives (.wvd)', icon: const Icon(Icons.save, color: Color(0xFF00FF66)), onPressed: _openDiskSheet),
           IconButton(
@@ -598,13 +761,13 @@ class _EmulatorScreenState extends State<EmulatorScreen> with SingleTickerProvid
             },
           ),
           IconButton(
-            tooltip: _isTurbo ? 'Turbo ON' : '1x Realtime',
-            icon: Icon(Icons.bolt, color: _isTurbo ? const Color(0xFF00FF66) : Colors.grey),
+            tooltip: _speedMode == 0 ? '1x Realtime' : (_speedMode == 1 ? '2x Speed' : 'Turbo ON'),
+            icon: Icon(Icons.bolt, color: _speedMode > 0 ? const Color(0xFF00FF66) : Colors.grey),
             onPressed: () {
               setState(() {
-                _isTurbo = !_isTurbo;
-                _ffi.setTurbo(_isTurbo);
-                _statusText = _isTurbo ? 'Turbo Speed ON' : '1x Realtime Speed';
+                _speedMode = (_speedMode + 1) % 3;
+                _ffi.setSpeedMode(_speedMode);
+                _statusText = _speedMode == 0 ? '1x Realtime Speed' : (_speedMode == 1 ? '2x Speed' : 'Turbo Speed ON');
               });
             },
           ),
@@ -619,7 +782,10 @@ class _EmulatorScreenState extends State<EmulatorScreen> with SingleTickerProvid
                 await Clipboard.setData(ClipboardData(text: _snapshot.extractScreenText()));
                 setState(() => _statusText = 'Copied CRT text');
               } else if (val == 'reset_keys') {
-                setState(() => _banks = defaultKeyBanks());
+                setState(() {
+                  _banks = defaultKeyBanks();
+                  _gameCycleIndex = 0;
+                });
                 await _saveBanks();
                 setState(() => _statusText = 'Keypad reset to defaults');
               } else if (val == 'about') {
@@ -627,10 +793,10 @@ class _EmulatorScreenState extends State<EmulatorScreen> with SingleTickerProvid
                   context: context,
                   builder: (ctx) => AlertDialog(
                     backgroundColor: const Color(0xFF121812),
-                    title: const Text('About Wang 2200 Mobile', style: TextStyle(color: Color(0xFF00FF66), fontFamily: 'monospace')),
+                    title: const Text('About Emu2200T', style: TextStyle(color: Color(0xFF00FF66), fontFamily: 'monospace')),
                     content: const SingleChildScrollView(
                       child: Text(
-                        'Core Emulator Attribution:\nBuilt on wangemu (://github.com), the Wang 2200 Computer Emulator created by Jim Battle (wang2200.org), with macOS & printer contributions by Paul Heller.\n\n'
+                        'Core Emulator Attribution:\nBuilt on wangemu, the 2200 Computer Emulator created by Jim Battle (wang2200.org), with macOS & printer contributions by Paul Heller.\n\n'
                         'License:\nOriginal emulator core and character ROM bitmaps are released under the MIT License (Copyright © 2019 Jim Battle). All original copyright and license notices are preserved in the repository.\n\n'
                         'AI Disclosure:\nThe Flutter mobile wrapper, Dart FFI bridge, CRT renderer, customizable 4×4 keypad, and virtual disk interface were created with the assistance of AI.',
                         style: TextStyle(fontSize: 13, height: 1.45),
@@ -689,10 +855,23 @@ class _EmulatorScreenState extends State<EmulatorScreen> with SingleTickerProvid
                         const SizedBox(width: 10),
                         Expanded(flex: 9, child: _buildKeypadPane()),
                       ])
-                    : Column(children: [
-                        _buildCrtPane(),
-                        Expanded(child: _buildKeypadPane()),
-                      ]),
+                    : (isKeyboardOpen
+                        ? SingleChildScrollView(
+                            child: Column(
+                              children: [
+                                _buildCrtPane(),
+                                const SizedBox(height: 10),
+                                SizedBox(
+                                  height: 260,
+                                  child: _buildKeypadPane(),
+                                ),
+                              ],
+                            ),
+                          )
+                        : Column(children: [
+                            _buildCrtPane(),
+                            Expanded(child: _buildKeypadPane()),
+                          ])),
               ),
             ],
           ),

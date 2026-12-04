@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:label="Wang 2200"
+        android:label="Emu 2200T"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

@@ -26,7 +26,7 @@ struct TermInfo {
 };
 
 static TermInfo g_term = {0, 0, 0, nullptr};
-static bool g_turbo = false;
+static int g_speed_mode = 0; // 0 = 1x Realtime, 1 = 2x Speed, 2 = Turbo
 static int g_ding_count = 0;
 
 // ---- UI Interface Implementations ----
@@ -98,7 +98,13 @@ FFI_EXPORT void emu_init() {
 }
 
 FFI_EXPORT void emu_step(int ms) {
-    system2200::emulateTimeslice(g_turbo ? 200 : ms);
+    int effective_ms = ms;
+    if (g_speed_mode == 1) {
+        effective_ms = ms * 2;
+    } else if (g_speed_mode >= 2) {
+        effective_ms = 200;
+    }
+    system2200::emulateTimeslice(effective_ms);
 }
 
 FFI_EXPORT const uint8_t* emu_get_crt_state(int* cols, int* rows, int* curs_x, int* curs_y, int* ding_count) {
@@ -121,11 +127,15 @@ FFI_EXPORT const uint8_t* get_chargen_ptr() {
     return reinterpret_cast<const uint8_t*>(chargen);
 }
 
-FFI_EXPORT void set_turbo(int enabled) {
-    g_turbo = (enabled != 0);
-    bool realtime = !g_turbo;
+FFI_EXPORT void set_speed_mode(int mode) {
+    g_speed_mode = mode;
+    bool realtime = (g_speed_mode == 0);
     system2200::regulateCpuSpeed(realtime);
     system2200::setDiskRealtime(realtime);
+}
+
+FFI_EXPORT void set_turbo(int enabled) {
+    set_speed_mode(enabled ? 2 : 0);
 }
 
 FFI_EXPORT void trigger_reset(int hard_reset) {
