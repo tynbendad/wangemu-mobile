@@ -218,7 +218,7 @@ const List<WangPreset> kPresets = [
     diskAsset: 'best_of_BD_fules.wvd',
     program: 'ALIEN',
     instructions:
-        'Break Through (B&D Fules, 1981)\n• Defend earth from the alien invaders.',
+        'Alien Invaders (B&D Fules, 1981)\n• Defend earth from the alien invaders.',
     customKeypad: [
       WangKeyDef(label: '7', keycode: 55),
       WangKeyDef(label: '8', keycode: 56),

@@ -12,6 +12,8 @@ A native mobile port of the **Wang 2200T / PCS-II** minicomputer emulator built 
 - **Bundled `.wvd` Floppy Disks & One-Tap Presets:** Includes 14 `.wvd` disk images with quick-launch presets for *Adventure*, *Sky Dive*, and *Depth Charge*, plus an external `.wvd` file picker for Drive F and Drive R.
 - **Adaptive Orientation:** Supports both portrait (CRT above keypad) and landscape split-screen (CRT left, keypad right).
 
+![Screenshot of EMU 2200T on Android](images/screenshot-android.jpg)
+
 ## Installation (GitHub Releases)
 Pre-built binaries are published on the **Releases** page of this repository:
 
