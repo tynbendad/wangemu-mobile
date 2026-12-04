@@ -5,14 +5,28 @@ A native mobile port of the **Wang 2200T / PCS-II** minicomputer emulator built 
 ## Features
 - **Authentic 64×16 Green-Phosphor CRT:** Hardware 10×11 character cells rendered directly from the Wang 2236 character generator ROM (`chargen`), including stippled underlines and blinking cursor.
 - **Customizable 4×4 Keypad:**
-  - **Bank 1 (`GAME / NUM`):** Numeric keypad and single-key game controls (`8/2/4/6/5`, `A`, `S`, `D`, `F`, `H`, `RETURN`).
-  - **Bank 2 (`BASIC / SYS`):** Instant BASIC and console keys (`RUN`, `LIST`, `LIST DC F`, `LOAD DC F`, `SAVE DC F`, `EDIT`, `HALT/STEP`, `RESET`, cursor arrows).
-  - **Bank 3 (`CUSTOM 4×4`):** Long-press **any key on any bank** to customize its label, sub-label, color, keycode, or multi-character command macro (persisted locally).
+  - **Bank 1 (`GAME`):** General and game-specific controls, click "GAME" heading to switch between them.
+  - **Bank 2 (`NUMPAD`):** Numeric keypad and single-key game controls (`8/2/4/6/5`, `A`, `S`, `D`, `F`, `H`, `RETURN`).
+  - **Bank 3 (`BASIC / SYS`):** Instant BASIC and console keys (`RUN`, `LIST`, `LIST DC F`, `LOAD DC F`, `SAVE DC F`, `EDIT`, `HALT/STEP`, `RESET`).
+  - **Bank 4 (`CUSTOM`):** Long-press **any key on any bank** to customize its label, sub-label, color, keycode, or multi-character command macro (persisted locally).
 - **Bundled `.wvd` Floppy Disks & One-Tap Presets:** Includes 14 `.wvd` disk images with quick-launch presets for *Adventure*, *Sky Dive*, and *Depth Charge*, plus an external `.wvd` file picker for Drive F and Drive R.
 - **Adaptive Orientation:** Supports both portrait (CRT above keypad) and landscape split-screen (CRT left, keypad right).
+
+## Installation (GitHub Releases)
+Pre-built binaries are published on the **Releases** page of this repository:
+
+- **Android (`app-release.apk`):**
+  1. Download `app-release.apk` on your Android device.
+  2. Open the file and allow **"Install unknown apps"** if prompted by your browser or file manager.
+  3. Releases are consistently signed so future `.apk` updates can be installed directly over existing versions without losing saved keypads or settings.
+- **iOS (`wangemu-ios-unsigned.ipa`):**
+  1. Download `wangemu-ios-unsigned.ipa`.
+  2. Sideload onto your iPhone or iPad using **AltStore**, **SideStore**, **Sideloadly** (free Apple ID, requires weekly refresh), or **TrollStore** (on supported iOS versions).
 
 ## Building Locally
 ```bash
 flutter pub get
 flutter build apk --release
 ```
+*(Without `android/key.properties`, local Android builds automatically fall back to debug signing.)*
+*(iOS app has not yet been tested, please open an issue if you do try it at all.)*
