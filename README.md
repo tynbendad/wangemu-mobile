@@ -9,7 +9,7 @@ A native mobile port of the **Wang 2200T / PCS-II** minicomputer emulator built 
   - **Bank 2 (`NUMPAD`):** Numeric keypad and single-key game controls (`8/2/4/6/5`, `A`, `S`, `D`, `F`, `H`, `RETURN`).
   - **Bank 3 (`BASIC / SYS`):** Instant BASIC and console keys (`RUN`, `LIST`, `LIST DC F`, `LOAD DC F`, `SAVE DC F`, `EDIT`, `HALT/STEP`, `RESET`).
   - **Bank 4 (`CUSTOM`):** Long-press **any key on any bank** to customize its label, sub-label, color, keycode, or multi-character command macro (persisted locally).
-- **Bundled `.wvd` Floppy Disks & One-Tap Presets:** Includes 14 `.wvd` disk images with quick-launch presets for *Adventure*, *Sky Dive*, and *Depth Charge*, plus an external `.wvd` file picker for Drive F and Drive R.
+- **Bundled `.wvd` Floppy Disks & One-Tap Presets:** Includes 3 `.wvd` disk images and a blank image, quick-launch presets for 9 vintage games including *Adventure*, *Sky Dive*, and *Depth Charge*, plus an external `.wvd` file picker for Drive F and Drive R.
 - **Adaptive Orientation:** Supports both portrait (CRT above keypad) and landscape split-screen (CRT left, keypad right).
 
 ![Screenshot of EMU 2200T on Android](images/screenshot-android.jpg)
