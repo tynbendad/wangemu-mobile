@@ -50,23 +50,23 @@ void main() {
     // Initially 'GAME'
     expect(find.text('GAME'), findsOneWidget);
 
-    // Tap 1: Cycles to Adventure
-    await tester.tap(find.text('GAME'));
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('ADVENTURE'), findsOneWidget);
+    String currentButtonText = 'GAME';
+    for (final preset in kPresets) {
+      await tester.tap(find.text(currentButtonText));
+      await tester.pump(const Duration(milliseconds: 500));
 
-    // Tap 2: Cycles to Sky Dive
-    await tester.tap(find.text('ADVENTURE'));
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('SKY DIVE'), findsOneWidget);
+      final expectedText = switch (preset.label) {
+        'Adventure' => 'ADVENTURE',
+        'Sky Dive' => 'SKY DIVE',
+        'Depth Charge' => 'DEPTH CHG',
+        _ => preset.label.toUpperCase(),
+      };
+      expect(find.text(expectedText), findsOneWidget);
+      currentButtonText = expectedText;
+    }
 
-    // Tap 3: Cycles to Depth Charge
-    await tester.tap(find.text('SKY DIVE'));
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('DEPTH CHG'), findsOneWidget);
-
-    // Tap 4: Cycles back to default 'GAME'
-    await tester.tap(find.text('DEPTH CHG'));
+    // Final tap cycles back to default 'GAME'
+    await tester.tap(find.text(currentButtonText));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('GAME'), findsOneWidget);
   });
