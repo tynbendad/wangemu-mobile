@@ -29,4 +29,5 @@ flutter pub get
 flutter build apk --release
 ```
 *(Without `android/key.properties`, local Android builds automatically fall back to debug signing.)*
+
 *(iOS app has not yet been tested, please open an issue if you do try it at all.)*
