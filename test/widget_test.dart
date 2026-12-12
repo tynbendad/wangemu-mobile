@@ -41,6 +41,22 @@ void main() {
     final catalogScreen = WangFfi.instance.getCrtSnapshot().extractScreenText();
     debugPrint('--- CRT DISK CATALOG ---\n$catalogScreen\n------------------------');
     expect(catalogScreen, contains('SKY-DIVE'));
+
+    final aiOk = WangFfi.instance.mountDisk(0, 'assets/disks/AI.wvd');
+    expect(aiOk, isTrue);
+
+    for (final ch in 'LIST DC F'.codeUnits) {
+      WangFfi.instance.sendKeystroke(ch);
+      await tester.pump(const Duration(milliseconds: 30));
+    }
+    WangFfi.instance.sendKeystroke(13);
+    for (int i = 0; i < 60; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+
+    final aiCatalog = WangFfi.instance.getCrtSnapshot().extractScreenText();
+    expect(aiCatalog, contains('NNDEMO'));
+    expect(aiCatalog, contains('TINYLM'));
   });
 
   testWidgets('GAME button cycles through game keypads', (WidgetTester tester) async {
@@ -59,6 +75,7 @@ void main() {
         'Adventure' => 'ADVENTURE',
         'Sky Dive' => 'SKY DIVE',
         'Depth Charge' => 'DEPTH CHG',
+        'TinyLM Chatbot' => 'TINYLM',
         _ => preset.label.toUpperCase(),
       };
       expect(find.text(expectedText), findsOneWidget);
@@ -71,20 +88,25 @@ void main() {
     expect(find.text('GAME'), findsOneWidget);
   });
 
-  testWidgets('Switching keypads does not change game instructions set by hamburger menu', (WidgetTester tester) async {
+  testWidgets('Switching keypads does not change game instructions set by Quick Launch', (WidgetTester tester) async {
     await tester.pumpWidget(const WangEmuApp());
     for (int i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 50));
     }
 
-    // Open hamburger menu
-    await tester.tap(find.byIcon(Icons.menu));
-    for (int i = 0; i < 5; i++) {
+    // Open Quick Launch bottom sheet
+    await tester.tap(find.byIcon(Icons.sports_esports));
+    for (int i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 50));
     }
 
-    // Select Play: Adventure
-    await tester.tap(find.text('Play: Adventure'));
+    expect(find.text('AI PROGRAMS'), findsOneWidget);
+    expect(find.text('CLASSIC GAMES'), findsOneWidget);
+
+    // Select Adventure
+    await tester.ensureVisible(find.text('Adventure'));
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tap(find.text('Adventure'));
     await tester.pump(const Duration(milliseconds: 100));
 
     for (int i = 0; i < 30; i++) {
@@ -101,5 +123,37 @@ void main() {
     // Keypad button changes to SKY DIVE, but instructions should still remain visible and unchanged
     expect(find.text('SKY DIVE'), findsOneWidget);
     expect(find.textContaining('Adventure (B&D Fules, 1981)'), findsOneWidget);
+  });
+
+  testWidgets('Long-pressing GAME tab opens keypad picker and switches directly', (WidgetTester tester) async {
+    await tester.pumpWidget(const WangEmuApp());
+    await tester.pump(const Duration(milliseconds: 500));
+
+    await tester.longPress(find.text('GAME'));
+    for (int i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+
+    expect(find.text('SELECT GAME KEYPAD'), findsOneWidget);
+    await tester.tap(find.text('TinyLM Chatbot'));
+    for (int i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+
+    expect(find.text('TINYLM'), findsOneWidget);
+    expect(find.text('HI'), findsOneWidget);
+  });
+
+  testWidgets('Hamburger menu includes Copy CRT Text and Paste Text', (WidgetTester tester) async {
+    await tester.pumpWidget(const WangEmuApp());
+    await tester.pump(const Duration(milliseconds: 500));
+
+    await tester.tap(find.byIcon(Icons.menu));
+    for (int i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+
+    expect(find.text('Copy CRT Text'), findsOneWidget);
+    expect(find.text('Paste Text'), findsOneWidget);
   });
 }

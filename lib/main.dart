@@ -17,6 +17,7 @@ void main() {
 
 const List<String> kBundledDisks = [
   'best_of_BD_fules.wvd',
+  'AI.wvd',
   'gamesall.wvd',
   'stuff.wvd',
   'blank.wvd',
@@ -63,12 +64,15 @@ class WangKeyDef {
       );
 }
 
+enum PresetCategory { classic, ai }
+
 class WangPreset {
   final String id;
   final String label;
   final String diskAsset;
   final String program;
   final String instructions;
+  final PresetCategory category;
   final List<WangKeyDef>? customKeypad;
 
   const WangPreset({
@@ -77,6 +81,7 @@ class WangPreset {
     required this.diskAsset,
     required this.program,
     required this.instructions,
+    this.category = PresetCategory.classic,
     this.customKeypad,
   });
 }
@@ -95,12 +100,12 @@ const List<WangPreset> kPresets = [
       WangKeyDef(label: '9', keycode: 57),
       WangKeyDef(label: 'A', sublabel: 'DECOY', keycode: 65, colorHex: 0xFF2B2214),
       WangKeyDef(label: '4', sublabel: 'LEFT', keycode: 52, colorHex: 0xFF1E3524),
-      WangKeyDef(label: '5', sublabel: 'ACT/FIRE', keycode: 53, colorHex: 0xFF2E1E1E),
+      WangKeyDef(label: '5', sublabel: 'STOP', keycode: 53, colorHex: 0xFF1E3524),
       WangKeyDef(label: '6', sublabel: 'RIGHT', keycode: 54, colorHex: 0xFF1E3524),
       WangKeyDef(label: 'S', sublabel: 'SWORD', keycode: 83, colorHex: 0xFF2B2214),
-      WangKeyDef(label: '1', sublabel: 'L-CHUTE', keycode: 49),
+      WangKeyDef(label: '1', keycode: 49),
       WangKeyDef(label: '2', sublabel: 'DOWN', keycode: 50, colorHex: 0xFF1E3524),
-      WangKeyDef(label: '3', sublabel: 'R-CHUTE', keycode: 51),
+      WangKeyDef(label: '3', keycode: 51),
       WangKeyDef(label: 'D', sublabel: 'DEFEND', keycode: 68, colorHex: 0xFF2B2214),
       WangKeyDef(label: 'F', sublabel: 'SPRAY', keycode: 70, colorHex: 0xFF2B2214),
       WangKeyDef(label: 'H', sublabel: 'HYPNO', keycode: 72, colorHex: 0xFF2B2214),
@@ -316,6 +321,140 @@ const List<WangPreset> kPresets = [
       WangKeyDef(label: 'N', sublabel: 'NO', keycode: 78),
     ],
   ),
+  WangPreset(
+    id: 'aigalaga',
+    label: 'Galaga',
+    diskAsset: 'AI.wvd',
+    program: 'AIGALAGA',
+    instructions:
+        'Galaga (B&D Fules, 2026, created with AI)\n• Defend against diving Bees, Butterflies, and 2-hit Boss Galagas.\n• Shoot a diving Boss carrying your captured ship to unlock dual-fighter firepower!',
+    customKeypad: [
+      WangKeyDef(label: '7', keycode: 55),
+      WangKeyDef(label: '8', keycode: 56),
+      WangKeyDef(label: '9', keycode: 57),
+      WangKeyDef(label: 'SPACE', sublabel: 'START', keycode: 32, colorHex: 0xFF1E3524),
+      WangKeyDef(label: '4', keycode: 52),
+      WangKeyDef(label: '5', keycode: 53),
+      WangKeyDef(label: '6', keycode: 54),
+      WangKeyDef(label: 'RETURN', sublabel: 'ENTER', keycode: 13),
+      WangKeyDef(label: '1', sublabel: 'LEFT', keycode: 49, colorHex: 0xFF1E3524),
+      WangKeyDef(label: '2', sublabel: 'FIRE', keycode: 50, colorHex: 0xFF2E1E1E),
+      WangKeyDef(label: '3', sublabel: 'RIGHT', keycode: 51, colorHex: 0xFF1E3524),
+      WangKeyDef(label: 'A', keycode: 65),
+      WangKeyDef(label: '0', keycode: 48),
+      WangKeyDef(label: 'S', keycode: 83),
+      WangKeyDef(label: 'D', keycode: 68),
+      WangKeyDef(label: 'F', keycode: 70),
+    ],
+  ),
+  WangPreset(
+    id: 'nndemo',
+    label: 'NN Demo',
+    diskAsset: 'AI.wvd',
+    program: 'NNDEMO',
+    category: PresetCategory.ai,
+    instructions:
+        'Neural Network Demo (NNDEMO, 2026, created with AI)\n• Interactive 5-step walkthrough of how TINYLM, AITPUZZ, and NNECT4 work: Neurons & Activations, Wang ROM MAT Matrix Math, Epochs & Backpropagation, LIVE Training on XOR, and Interactive Inference!',
+    customKeypad: [
+      WangKeyDef(label: 'SPACE', sublabel: 'NEXT', keycode: 32, colorHex: 0xFF1E3524),
+      WangKeyDef(label: 'ENTER', sublabel: 'NEXT', keycode: 13, colorHex: 0xFF1E3524),
+      WangKeyDef(label: 'B', sublabel: 'BACK', keycode: 66, colorHex: 0xFF2B2214),
+      WangKeyDef(label: 'Q', sublabel: 'QUIT', keycode: 81, colorHex: 0xFF2E1E1E),
+      WangKeyDef(label: '1', sublabel: '0,0', keycode: 49, colorHex: 0xFF162838),
+      WangKeyDef(label: '2', sublabel: '0,1', keycode: 50, colorHex: 0xFF162838),
+      WangKeyDef(label: '3', sublabel: '1,0', keycode: 51, colorHex: 0xFF162838),
+      WangKeyDef(label: '4', sublabel: '1,1', keycode: 52, colorHex: 0xFF162838),
+      WangKeyDef(label: '5', sublabel: 'CUSTOM', keycode: 53, colorHex: 0xFF162838),
+      WangKeyDef(label: '0', keycode: 48),
+      WangKeyDef(label: '.', keycode: 46),
+      WangKeyDef(label: ',', keycode: 44),
+      WangKeyDef(label: 'T', sublabel: 'RETRAIN', keycode: 84, colorHex: 0xFF2B2214),
+      WangKeyDef(label: 'R', sublabel: 'RESTART', keycode: 82, colorHex: 0xFF2B2214),
+      WangKeyDef(label: 'BS', sublabel: 'DEL', keycode: 8),
+      WangKeyDef(label: 'RUN', sublabel: 'RUN', macro: 'RUN\n', colorHex: 0xFF1E3524),
+    ],
+  ),
+  WangPreset(
+    id: 'tinylm',
+    label: 'TinyLM Chatbot',
+    diskAsset: 'AI.wvd',
+    program: 'TINYLM',
+    category: PresetCategory.ai,
+    instructions:
+        'TinyLM v2 Chatbot (TINYLM + TINYLMW, 2026, created with AI)\n• 12-neuron Word-Level Seq2Seq Encoder-Decoder RNN (120-word vocab, 2,516 full BCD weights fast-loaded via DATALOAD DC) with multi-turn thought-vector memory.\n• Ask any question, then follow up on the topic with MORE, WHY, or EXPLAIN.',
+    customKeypad: [
+      WangKeyDef(label: 'HI', sublabel: 'GREET', macro: 'HI\n', colorHex: 0xFF1E3524),
+      WangKeyDef(label: 'WHO', sublabel: 'IDENTITY', macro: 'WHO ARE YOU?\n', colorHex: 0xFF162838),
+      WangKeyDef(label: 'HOW', sublabel: 'SEQ2SEQ', macro: 'HOW DO YOU WORK?\n', colorHex: 0xFF162838),
+      WangKeyDef(label: 'MORE', sublabel: 'FOLLOWUP', macro: 'MORE\n', colorHex: 0xFF1E3524),
+      WangKeyDef(label: 'WANG', sublabel: '2200T', macro: 'WHAT IS WANG?\n', colorHex: 0xFF162838),
+      WangKeyDef(label: 'RAM', sublabel: '32K MEM', macro: 'HOW MUCH RAM?\n', colorHex: 0xFF162838),
+      WangKeyDef(label: 'SPACE', sublabel: 'STARS', macro: 'ABOUT SPACE\n', colorHex: 0xFF162838),
+      WangKeyDef(label: 'WHY', sublabel: 'FOLLOWUP', macro: 'WHY\n', colorHex: 0xFF1E3524),
+      WangKeyDef(label: 'JOKE', sublabel: 'FUNNY', macro: 'TELL A JOKE\n', colorHex: 0xFF2B2214),
+      WangKeyDef(label: '5+5', sublabel: 'MATH', macro: 'FIVE PLUS FIVE\n', colorHex: 0xFF2B2214),
+      WangKeyDef(label: 'PI', sublabel: '3.14', macro: 'WHAT IS PI?\n', colorHex: 0xFF2B2214),
+      WangKeyDef(label: 'CATS', sublabel: 'CRT', macro: 'DO YOU LIKE CATS?\n', colorHex: 0xFF2B2214),
+      WangKeyDef(label: '/V', sublabel: 'VOCAB', macro: '/V\n'),
+      WangKeyDef(label: '/T', sublabel: 'THOUGHT', macro: '/T\n'),
+      WangKeyDef(label: '/C', sublabel: 'CLEAR', macro: '/C\n'),
+      WangKeyDef(label: '/Q', sublabel: 'QUIT', macro: '/Q\n', colorHex: 0xFF2E1E1E),
+    ],
+  ),
+  WangPreset(
+    id: 'aitpuzz',
+    label: 'AI 8-Puzzle',
+    diskAsset: 'AI.wvd',
+    program: 'AITPUZZ',
+    category: PresetCategory.ai,
+    instructions:
+        'AI 8-Puzzle (AITPUZZ, 2026, created with AI)\n• Slide tiles A-H into order (A B C / D E F / G H), or let the Neural Network auto-solve it.',
+    customKeypad: [
+      WangKeyDef(label: '7', keycode: 55),
+      WangKeyDef(label: '8', sublabel: 'UP', keycode: 56, colorHex: 0xFF1E3524),
+      WangKeyDef(label: '9', keycode: 57),
+      WangKeyDef(label: 'N', sublabel: 'NN SOLVE', keycode: 78, colorHex: 0xFF162838),
+      WangKeyDef(label: '4', sublabel: 'LEFT', keycode: 52, colorHex: 0xFF1E3524),
+      WangKeyDef(label: '5', keycode: 53),
+      WangKeyDef(label: '6', sublabel: 'RIGHT', keycode: 54, colorHex: 0xFF1E3524),
+      WangKeyDef(label: 'P', sublabel: 'PAUSE NN', keycode: 80, colorHex: 0xFF2B2214),
+      WangKeyDef(label: '1', keycode: 49),
+      WangKeyDef(label: '2', sublabel: 'DOWN', keycode: 50, colorHex: 0xFF1E3524),
+      WangKeyDef(label: '3', keycode: 51),
+      WangKeyDef(label: 'R', sublabel: 'NEW PUZZ', keycode: 82, colorHex: 0xFF2B2214),
+      WangKeyDef(label: 'SPACE', sublabel: 'START', keycode: 32, colorHex: 0xFF1E3524),
+      WangKeyDef(label: 'F', sublabel: 'FAST NN', keycode: 70, colorHex: 0xFF162838),
+      WangKeyDef(label: 'RETURN', sublabel: 'ENTER', keycode: 13),
+      WangKeyDef(label: 'Q', sublabel: 'QUIT', keycode: 81, colorHex: 0xFF2E1E1E),
+    ],
+  ),
+  WangPreset(
+    id: 'nnect4',
+    label: 'NN Connect 4',
+    diskAsset: 'AI.wvd',
+    program: 'NNECT4',
+    category: PresetCategory.ai,
+    instructions:
+        'Neural Network Connect 4 (NNECT4, 2026, created with AI)\n• Drop pieces into columns 1-7 to get 4 in a row against the 13->6->1 neural net.',
+    customKeypad: [
+      WangKeyDef(label: '7', sublabel: 'COL 7', keycode: 55, colorHex: 0xFF1E3524),
+      WangKeyDef(label: '8', keycode: 56),
+      WangKeyDef(label: '9', keycode: 57),
+      WangKeyDef(label: 'SPACE', keycode: 32),
+      WangKeyDef(label: '4', sublabel: 'COL 4', keycode: 52, colorHex: 0xFF1E3524),
+      WangKeyDef(label: '5', sublabel: 'COL 5', keycode: 53, colorHex: 0xFF1E3524),
+      WangKeyDef(label: '6', sublabel: 'COL 6', keycode: 54, colorHex: 0xFF1E3524),
+      WangKeyDef(label: 'RETURN', sublabel: 'ENTER', keycode: 13),
+      WangKeyDef(label: '1', sublabel: 'COL 1', keycode: 49, colorHex: 0xFF1E3524),
+      WangKeyDef(label: '2', sublabel: 'COL 2', keycode: 50, colorHex: 0xFF1E3524),
+      WangKeyDef(label: '3', sublabel: 'COL 3', keycode: 51, colorHex: 0xFF1E3524),
+      WangKeyDef(label: 'Q', sublabel: 'QUIT', keycode: 81, colorHex: 0xFF2E1E1E),
+      WangKeyDef(label: '0', keycode: 48),
+      WangKeyDef(label: '1', sublabel: 'YOU FIRST', keycode: 49, colorHex: 0xFF162838),
+      WangKeyDef(label: '2', sublabel: 'WANG FIRST', keycode: 50, colorHex: 0xFF2B2214),
+      WangKeyDef(label: 'RUN', sublabel: 'RESTART', macro: 'RUN\n', colorHex: 0xFF1E3524),
+    ],
+  ),
 ];
 
 List<List<WangKeyDef>> defaultKeyBanks() => [
@@ -441,6 +580,7 @@ class _EmulatorScreenState extends State<EmulatorScreen> with SingleTickerProvid
       if (label == 'Adventure') return 'ADVENTURE';
       if (label == 'Sky Dive') return 'SKY DIVE';
       if (label == 'Depth Charge') return 'DEPTH CHG';
+      if (label == 'TinyLM Chatbot') return 'TINYLM';
       return label.toUpperCase();
     }
     return 'GAME';
@@ -612,6 +752,323 @@ class _EmulatorScreenState extends State<EmulatorScreen> with SingleTickerProvid
     }
   }
 
+  Widget _buildPresetGrid(
+    BuildContext ctx,
+    List<WangPreset> presets, {
+    required int? activeIndex,
+    required void Function(WangPreset preset) onSelect,
+  }) {
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        crossAxisSpacing: 8,
+        mainAxisSpacing: 8,
+        mainAxisExtent: 54,
+      ),
+      itemCount: presets.length,
+      itemBuilder: (ctx, i) {
+        final preset = presets[i];
+        final pIdx = kPresets.indexOf(preset);
+        final isActive = activeIndex != null && activeIndex == pIdx + 1;
+        return Material(
+          color: isActive ? const Color(0xFF173822) : const Color(0xFF171E17),
+          borderRadius: BorderRadius.circular(8),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(8),
+            onTap: () {
+              Navigator.pop(ctx);
+              onSelect(preset);
+            },
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: isActive ? const Color(0xFF00FF66) : const Color(0xFF28422C),
+                  width: isActive ? 1.5 : 1,
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    preset.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Color(0xFF00FF66),
+                      fontFamily: 'monospace',
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    '${preset.program} • ${preset.diskAsset}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Color(0xFF77AA77),
+                      fontFamily: 'monospace',
+                      fontSize: 10,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void _openQuickLaunchSheet() {
+    final aiPresets = kPresets.where((p) => p.category == PresetCategory.ai).toList();
+    final classicPresets = kPresets.where((p) => p.category == PresetCategory.classic).toList();
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF121812),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(14)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.8),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 36,
+                    height: 4,
+                    margin: const EdgeInsets.only(bottom: 10),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF2E4A32),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const Text(
+                  'QUICK LAUNCH',
+                  style: TextStyle(
+                    color: Color(0xFF00FF66),
+                    fontFamily: 'monospace',
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                const Text(
+                  'Cold boots, mounts disk, loads & runs program',
+                  style: TextStyle(color: Color(0xFF77AA77), fontFamily: 'monospace', fontSize: 11),
+                ),
+                const SizedBox(height: 12),
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'AI PROGRAMS',
+                          style: TextStyle(
+                            color: Color(0xFF98FFB0),
+                            fontFamily: 'monospace',
+                            fontWeight: FontWeight.bold,
+                            fontSize: 11,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        _buildPresetGrid(
+                          ctx,
+                          aiPresets,
+                          activeIndex: _gameCycleIndex,
+                          onSelect: (preset) => _launchPreset(preset),
+                        ),
+                        const SizedBox(height: 14),
+                        const Text(
+                          'CLASSIC GAMES',
+                          style: TextStyle(
+                            color: Color(0xFF98FFB0),
+                            fontFamily: 'monospace',
+                            fontWeight: FontWeight.bold,
+                            fontSize: 11,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        _buildPresetGrid(
+                          ctx,
+                          classicPresets,
+                          activeIndex: _gameCycleIndex,
+                          onSelect: (preset) => _launchPreset(preset),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _openKeypadPickerSheet() {
+    final aiPresets = kPresets.where((p) => p.category == PresetCategory.ai).toList();
+    final classicPresets = kPresets.where((p) => p.category == PresetCategory.classic).toList();
+
+    Future<void> selectPresetKeypad(WangPreset preset) async {
+      final pIdx = kPresets.indexOf(preset);
+      setState(() {
+        _gameCycleIndex = pIdx + 1;
+        if (preset.customKeypad != null) {
+          _banks[0] = List.from(preset.customKeypad!);
+        }
+        _selectedBank = 0;
+        _statusText = 'Game Keypad: ${preset.label}';
+      });
+      if (_pageController.hasClients) {
+        _pageController.animateToPage(0, duration: const Duration(milliseconds: 220), curve: Curves.easeOut);
+      }
+      await _saveBanks();
+    }
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF121812),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(14)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.8),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 36,
+                    height: 4,
+                    margin: const EdgeInsets.only(bottom: 10),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF2E4A32),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const Text(
+                  'SELECT GAME KEYPAD',
+                  style: TextStyle(
+                    color: Color(0xFF00FF66),
+                    fontFamily: 'monospace',
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                const Text(
+                  'Switch Bank 1 keypad without rebooting',
+                  style: TextStyle(color: Color(0xFF77AA77), fontFamily: 'monospace', fontSize: 11),
+                ),
+                const SizedBox(height: 12),
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton(
+                            style: OutlinedButton.styleFrom(
+                              backgroundColor: _gameCycleIndex == 0 ? const Color(0xFF173822) : const Color(0xFF171E17),
+                              side: BorderSide(
+                                color: _gameCycleIndex == 0 ? const Color(0xFF00FF66) : const Color(0xFF28422C),
+                                width: _gameCycleIndex == 0 ? 1.5 : 1,
+                              ),
+                              padding: const EdgeInsets.symmetric(vertical: 10),
+                            ),
+                            onPressed: () async {
+                              Navigator.pop(ctx);
+                              setState(() {
+                                _gameCycleIndex = 0;
+                                _banks[0] = defaultKeyBanks()[0];
+                                _selectedBank = 0;
+                                _statusText = 'Default Game Keypad';
+                              });
+                              if (_pageController.hasClients) {
+                                _pageController.animateToPage(0, duration: const Duration(milliseconds: 220), curve: Curves.easeOut);
+                              }
+                              await _saveBanks();
+                            },
+                            child: const Text(
+                              'DEFAULT GAME KEYPAD',
+                              style: TextStyle(
+                                color: Color(0xFF00FF66),
+                                fontFamily: 'monospace',
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        const Text(
+                          'AI PROGRAMS',
+                          style: TextStyle(
+                            color: Color(0xFF98FFB0),
+                            fontFamily: 'monospace',
+                            fontWeight: FontWeight.bold,
+                            fontSize: 11,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        _buildPresetGrid(
+                          ctx,
+                          aiPresets,
+                          activeIndex: _gameCycleIndex,
+                          onSelect: selectPresetKeypad,
+                        ),
+                        const SizedBox(height: 14),
+                        const Text(
+                          'CLASSIC GAMES',
+                          style: TextStyle(
+                            color: Color(0xFF98FFB0),
+                            fontFamily: 'monospace',
+                            fontWeight: FontWeight.bold,
+                            fontSize: 11,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        _buildPresetGrid(
+                          ctx,
+                          classicPresets,
+                          activeIndex: _gameCycleIndex,
+                          onSelect: selectPresetKeypad,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   void _openDiskSheet() {
     showModalBottomSheet<void>(
       context: context,
@@ -758,7 +1215,7 @@ class _EmulatorScreenState extends State<EmulatorScreen> with SingleTickerProvid
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(child: Text(_statusText, style: const TextStyle(color: Color(0xFF77AA77), fontFamily: 'monospace', fontSize: 12), overflow: TextOverflow.ellipsis)),
-              const Text('Swipe banks • Hold key to edit', style: TextStyle(color: Color(0xFF557755), fontFamily: 'monospace', fontSize: 11)),
+              const Text('Hold GAME/key • Swipe banks', style: TextStyle(color: Color(0xFF557755), fontFamily: 'monospace', fontSize: 11)),
             ],
           ),
         ),
@@ -766,9 +1223,24 @@ class _EmulatorScreenState extends State<EmulatorScreen> with SingleTickerProvid
           Container(
             width: double.infinity,
             margin: const EdgeInsets.only(bottom: 6),
-            padding: const EdgeInsets.all(8),
+            padding: const EdgeInsets.fromLTRB(8, 6, 4, 6),
             decoration: BoxDecoration(color: const Color(0xFF071409), border: Border.all(color: const Color(0xFF1E592C)), borderRadius: BorderRadius.circular(6)),
-            child: Text(_presetInstructions!, style: const TextStyle(color: Color(0xFF98FFB0), fontFamily: 'monospace', fontSize: 11)),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Text(_presetInstructions!, style: const TextStyle(color: Color(0xFF98FFB0), fontFamily: 'monospace', fontSize: 11)),
+                ),
+                InkWell(
+                  onTap: () => setState(() => _presetInstructions = null),
+                  borderRadius: BorderRadius.circular(4),
+                  child: const Padding(
+                    padding: EdgeInsets.all(4),
+                    child: Icon(Icons.close, size: 14, color: Color(0xFF77AA77)),
+                  ),
+                ),
+              ],
+            ),
           ),
       ],
     );
@@ -790,6 +1262,7 @@ class _EmulatorScreenState extends State<EmulatorScreen> with SingleTickerProvid
                     backgroundColor: active ? const Color(0xFF153822) : const Color(0xFF111511),
                     side: BorderSide(color: active ? const Color(0xFF00FF66) : const Color(0xFF2B3A2B)),
                   ),
+                  onLongPress: i == 0 ? _openKeypadPickerSheet : null,
                   onPressed: () async {
                     if (i == 0) {
                       if (_selectedBank != 0) {
@@ -902,6 +1375,7 @@ class _EmulatorScreenState extends State<EmulatorScreen> with SingleTickerProvid
         backgroundColor: const Color(0xFF0E140E),
         title: const Text('EMU 2200T', style: TextStyle(color: Color(0xFF00FF66), fontFamily: 'monospace', fontWeight: FontWeight.bold, fontSize: 16)),
         actions: [
+          IconButton(tooltip: 'Quick Launch', icon: const Icon(Icons.sports_esports, color: Color(0xFF00FF66)), onPressed: _openQuickLaunchSheet),
           IconButton(tooltip: 'Floppy Drives (.wvd)', icon: const Icon(Icons.save, color: Color(0xFF00FF66)), onPressed: _openDiskSheet),
           IconButton(
             tooltip: 'System Keyboard',
@@ -935,7 +1409,21 @@ class _EmulatorScreenState extends State<EmulatorScreen> with SingleTickerProvid
                 setState(() { _presetInstructions = null; _statusText = 'Cold Rebooted'; });
               } else if (val == 'copy_crt') {
                 await Clipboard.setData(ClipboardData(text: _snapshot.extractScreenText()));
-                setState(() => _statusText = 'Copied CRT text');
+                if (mounted) setState(() => _statusText = 'Copied CRT text');
+              } else if (val == 'paste_text') {
+                if (_isFeeding) {
+                  if (mounted) setState(() => _statusText = 'Already typing...');
+                  return;
+                }
+                final data = await Clipboard.getData(Clipboard.kTextPlain);
+                final text = data?.text;
+                if (text == null || text.isEmpty) {
+                  if (mounted) setState(() => _statusText = 'Clipboard is empty');
+                  return;
+                }
+                if (mounted) setState(() => _statusText = 'Pasting text...');
+                await _feedText(text);
+                if (mounted) setState(() => _statusText = 'Paste complete');
               } else if (val == 'reset_keys') {
                 setState(() {
                   _banks = defaultKeyBanks();
@@ -961,19 +1449,15 @@ class _EmulatorScreenState extends State<EmulatorScreen> with SingleTickerProvid
                     actions: [FilledButton(onPressed: () => Navigator.pop(ctx), child: const Text('CLOSE'))],
                   ),
                 );
-              } else {
-                final preset = kPresets.firstWhere((p) => p.id == val);
-                await _launchPreset(preset);
               }
             },
-            itemBuilder: (ctx) => <PopupMenuEntry<String>>[
-              ...kPresets.map((p) => PopupMenuItem<String>(value: p.id, child: Text('Play: ${p.label}'))),
-              const PopupMenuDivider(),
-              const PopupMenuItem<String>(value: 'copy_crt', child: Text('Copy CRT Text')),
-              const PopupMenuItem<String>(value: 'cold_reset', child: Text('Cold Reboot')),
-              const PopupMenuItem<String>(value: 'reset_keys', child: Text('Reset 4×4 Keypad')),
-              const PopupMenuDivider(),
-              const PopupMenuItem<String>(value: 'about', child: Text('About')),
+            itemBuilder: (ctx) => const <PopupMenuEntry<String>>[
+              PopupMenuItem<String>(value: 'copy_crt', child: Text('Copy CRT Text')),
+              PopupMenuItem<String>(value: 'paste_text', child: Text('Paste Text')),
+              PopupMenuItem<String>(value: 'cold_reset', child: Text('Cold Reboot')),
+              PopupMenuItem<String>(value: 'reset_keys', child: Text('Reset 4×4 Keypad')),
+              PopupMenuDivider(),
+              PopupMenuItem<String>(value: 'about', child: Text('About')),
             ],
           ),
         ],
