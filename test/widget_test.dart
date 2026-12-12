@@ -60,7 +60,7 @@ void main() {
   });
 
   testWidgets('GAME button cycles through game keypads', (WidgetTester tester) async {
-    await tester.pumpWidget(const WangEmuApp());
+    await tester.pumpWidget(const WangEmuApp(showQuickLaunchOnStart: false));
     await tester.pump(const Duration(milliseconds: 500));
 
     // Initially 'GAME'
@@ -88,20 +88,29 @@ void main() {
     expect(find.text('GAME'), findsOneWidget);
   });
 
-  testWidgets('Switching keypads does not change game instructions set by Quick Launch', (WidgetTester tester) async {
+  testWidgets('Quick Launch opens on start, closes to BASIC, and reopens via LAUNCH button', (WidgetTester tester) async {
     await tester.pumpWidget(const WangEmuApp());
     for (int i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 50));
     }
 
-    // Open Quick Launch bottom sheet
-    await tester.tap(find.byIcon(Icons.sports_esports));
+    // Opens automatically on startup
+    expect(find.text('QUICK LAUNCH'), findsOneWidget);
+    expect(find.text('AI PROGRAMS'), findsOneWidget);
+    expect(find.text('CLASSIC GAMES'), findsOneWidget);
+
+    // Dismiss to BASIC and reopen via AppBar LAUNCH button
+    await tester.tap(find.byTooltip('Close to BASIC'));
     for (int i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 50));
     }
+    expect(find.text('QUICK LAUNCH'), findsNothing);
 
-    expect(find.text('AI PROGRAMS'), findsOneWidget);
-    expect(find.text('CLASSIC GAMES'), findsOneWidget);
+    await tester.tap(find.text('LAUNCH'));
+    for (int i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(find.text('QUICK LAUNCH'), findsOneWidget);
 
     // Select Adventure
     await tester.ensureVisible(find.text('Adventure'));
@@ -126,7 +135,7 @@ void main() {
   });
 
   testWidgets('Long-pressing GAME tab opens keypad picker and switches directly', (WidgetTester tester) async {
-    await tester.pumpWidget(const WangEmuApp());
+    await tester.pumpWidget(const WangEmuApp(showQuickLaunchOnStart: false));
     await tester.pump(const Duration(milliseconds: 500));
 
     await tester.longPress(find.text('GAME'));
@@ -145,7 +154,7 @@ void main() {
   });
 
   testWidgets('Hamburger menu includes Copy CRT Text and Paste Text', (WidgetTester tester) async {
-    await tester.pumpWidget(const WangEmuApp());
+    await tester.pumpWidget(const WangEmuApp(showQuickLaunchOnStart: false));
     await tester.pump(const Duration(milliseconds: 500));
 
     await tester.tap(find.byIcon(Icons.menu));

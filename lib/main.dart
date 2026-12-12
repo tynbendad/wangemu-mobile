@@ -529,7 +529,9 @@ List<List<WangKeyDef>> defaultKeyBanks() => [
 
 
 class WangEmuApp extends StatelessWidget {
-  const WangEmuApp({super.key});
+  final bool showQuickLaunchOnStart;
+
+  const WangEmuApp({super.key, this.showQuickLaunchOnStart = true});
 
   @override
   Widget build(BuildContext context) {
@@ -540,13 +542,15 @@ class WangEmuApp extends StatelessWidget {
         scaffoldBackgroundColor: const Color(0xFF0C0F0C),
         colorScheme: const ColorScheme.dark(primary: Color(0xFF00FF66), secondary: Color(0xFF00B84A)),
       ),
-      home: const EmulatorScreen(),
+      home: EmulatorScreen(showQuickLaunchOnStart: showQuickLaunchOnStart),
     );
   }
 }
 
 class EmulatorScreen extends StatefulWidget {
-  const EmulatorScreen({super.key});
+  final bool showQuickLaunchOnStart;
+
+  const EmulatorScreen({super.key, this.showQuickLaunchOnStart = true});
 
   @override
   State<EmulatorScreen> createState() => _EmulatorScreenState();
@@ -608,6 +612,11 @@ class _EmulatorScreenState extends State<EmulatorScreen> with SingleTickerProvid
       if (mounted) setState(() => _snapshot = snap);
     });
     _ticker.start();
+    if (widget.showQuickLaunchOnStart) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _openQuickLaunchSheet();
+      });
+    }
   }
 
   @override
@@ -856,19 +865,36 @@ class _EmulatorScreenState extends State<EmulatorScreen> with SingleTickerProvid
                     ),
                   ),
                 ),
-                const Text(
-                  'QUICK LAUNCH',
-                  style: TextStyle(
-                    color: Color(0xFF00FF66),
-                    fontFamily: 'monospace',
-                    fontWeight: FontWeight.bold,
-                    fontSize: 15,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                const Text(
-                  'Cold boots, mounts disk, loads & runs program',
-                  style: TextStyle(color: Color(0xFF77AA77), fontFamily: 'monospace', fontSize: 11),
+                Row(
+                  children: [
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'QUICK LAUNCH',
+                            style: TextStyle(
+                              color: Color(0xFF00FF66),
+                              fontFamily: 'monospace',
+                              fontWeight: FontWeight.bold,
+                              fontSize: 15,
+                            ),
+                          ),
+                          SizedBox(height: 2),
+                          Text(
+                            'Cold boots, mounts disk, loads & runs program',
+                            style: TextStyle(color: Color(0xFF77AA77), fontFamily: 'monospace', fontSize: 11),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Close to BASIC',
+                      visualDensity: VisualDensity.compact,
+                      icon: const Icon(Icons.close, color: Color(0xFF77AA77), size: 20),
+                      onPressed: () => Navigator.pop(ctx),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 12),
                 Flexible(
@@ -1373,12 +1399,37 @@ class _EmulatorScreenState extends State<EmulatorScreen> with SingleTickerProvid
     return Scaffold(
       appBar: AppBar(
         backgroundColor: const Color(0xFF0E140E),
+        titleSpacing: 12,
         title: const Text('EMU 2200T', style: TextStyle(color: Color(0xFF00FF66), fontFamily: 'monospace', fontWeight: FontWeight.bold, fontSize: 16)),
         actions: [
-          IconButton(tooltip: 'Quick Launch', icon: const Icon(Icons.sports_esports, color: Color(0xFF00FF66)), onPressed: _openQuickLaunchSheet),
-          IconButton(tooltip: 'Floppy Drives (.wvd)', icon: const Icon(Icons.save, color: Color(0xFF00FF66)), onPressed: _openDiskSheet),
+          Padding(
+            padding: const EdgeInsets.only(right: 2),
+            child: Center(
+              child: OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: const Color(0xFF153822),
+                  side: const BorderSide(color: Color(0xFF00FF66)),
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  minimumSize: const Size(0, 30),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                onPressed: _openQuickLaunchSheet,
+                child: const Text(
+                  'LAUNCH',
+                  style: TextStyle(
+                    color: Color(0xFF00FF66),
+                    fontFamily: 'monospace',
+                    fontWeight: FontWeight.bold,
+                    fontSize: 11,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          IconButton(tooltip: 'Floppy Drives (.wvd)', visualDensity: VisualDensity.compact, icon: const Icon(Icons.save, color: Color(0xFF00FF66)), onPressed: _openDiskSheet),
           IconButton(
             tooltip: 'System Keyboard',
+            visualDensity: VisualDensity.compact,
             icon: const Icon(Icons.keyboard, color: Color(0xFF00FF66)),
             onPressed: () {
               _kbdFocus.unfocus();
@@ -1391,6 +1442,7 @@ class _EmulatorScreenState extends State<EmulatorScreen> with SingleTickerProvid
           ),
           IconButton(
             tooltip: _speedMode == 0 ? '1x Realtime' : (_speedMode == 1 ? '2x Speed' : 'Turbo ON'),
+            visualDensity: VisualDensity.compact,
             icon: Icon(Icons.bolt, color: _speedMode > 0 ? const Color(0xFF00FF66) : Colors.grey),
             onPressed: () {
               setState(() {
