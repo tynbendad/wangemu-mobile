@@ -57,6 +57,7 @@ void main() {
     final aiCatalog = WangFfi.instance.getCrtSnapshot().extractScreenText();
     expect(aiCatalog, contains('NNDEMO'));
     expect(aiCatalog, contains('TINYLM'));
+    expect(aiCatalog, contains('TINYLMW'));
   });
 
   testWidgets('GAME button cycles through game keypads', (WidgetTester tester) async {
@@ -151,6 +152,9 @@ void main() {
 
     expect(find.text('TINYLM'), findsOneWidget);
     expect(find.text('HI'), findsOneWidget);
+    expect(find.text('MARS'), findsOneWidget);
+    expect(find.text('2+2'), findsOneWidget);
+    expect(find.text('/TEMP'), findsOneWidget);
   });
 
   testWidgets('Hamburger menu includes Copy CRT Text and Paste Text', (WidgetTester tester) async {

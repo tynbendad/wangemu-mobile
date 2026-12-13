@@ -381,7 +381,7 @@ const List<WangPreset> kPresets = [
     program: 'TINYLM',
     category: PresetCategory.ai,
     instructions:
-        'TinyLM v2 Chatbot (TINYLM + TINYLMW, 2026, created with AI)\n• 12-neuron Word-Level Seq2Seq Encoder-Decoder RNN (120-word vocab, 2,516 full BCD weights fast-loaded via DATALOAD DC) with multi-turn thought-vector memory.\n• Ask any question, then follow up on the topic with MORE, WHY, or EXPLAIN.',
+        'TinyLM v3 (TINYLM + TINYLMW, 2026, created with AI)\n• 12-neuron generative Seq2Seq chatbot with temperature sampling, multi-turn memory, and ELIZA-style word copying.\n• Tip: runs best in 2x or Turbo speed mode for snappy responses.',
     customKeypad: [
       WangKeyDef(label: 'HI', sublabel: 'GREET', macro: 'HI\n', colorHex: 0xFF1E3524),
       WangKeyDef(label: 'WHO', sublabel: 'IDENTITY', macro: 'WHO ARE YOU?\n', colorHex: 0xFF162838),
@@ -389,15 +389,15 @@ const List<WangPreset> kPresets = [
       WangKeyDef(label: 'MORE', sublabel: 'FOLLOWUP', macro: 'MORE\n', colorHex: 0xFF1E3524),
       WangKeyDef(label: 'WANG', sublabel: '2200T', macro: 'WHAT IS WANG?\n', colorHex: 0xFF162838),
       WangKeyDef(label: 'RAM', sublabel: '32K MEM', macro: 'HOW MUCH RAM?\n', colorHex: 0xFF162838),
-      WangKeyDef(label: 'SPACE', sublabel: 'STARS', macro: 'ABOUT SPACE\n', colorHex: 0xFF162838),
+      WangKeyDef(label: 'MARS', sublabel: 'SPACE', macro: 'ABOUT MARS\n', colorHex: 0xFF162838),
       WangKeyDef(label: 'WHY', sublabel: 'FOLLOWUP', macro: 'WHY\n', colorHex: 0xFF1E3524),
       WangKeyDef(label: 'JOKE', sublabel: 'FUNNY', macro: 'TELL A JOKE\n', colorHex: 0xFF2B2214),
-      WangKeyDef(label: '5+5', sublabel: 'MATH', macro: 'FIVE PLUS FIVE\n', colorHex: 0xFF2B2214),
+      WangKeyDef(label: '2+2', sublabel: 'MATH', macro: 'WHAT IS 2+2?\n', colorHex: 0xFF2B2214),
       WangKeyDef(label: 'PI', sublabel: '3.14', macro: 'WHAT IS PI?\n', colorHex: 0xFF2B2214),
-      WangKeyDef(label: 'CATS', sublabel: 'CRT', macro: 'DO YOU LIKE CATS?\n', colorHex: 0xFF2B2214),
       WangKeyDef(label: '/V', sublabel: 'VOCAB', macro: '/V\n'),
+      WangKeyDef(label: '/TEMP', sublabel: 'CREATIVE', macro: '/TEMP\n', colorHex: 0xFF1E3524),
       WangKeyDef(label: '/T', sublabel: 'THOUGHT', macro: '/T\n'),
-      WangKeyDef(label: '/C', sublabel: 'CLEAR', macro: '/C\n'),
+      WangKeyDef(label: '/C', sublabel: 'RESET', macro: '/C\n'),
       WangKeyDef(label: '/Q', sublabel: 'QUIT', macro: '/Q\n', colorHex: 0xFF2E1E1E),
     ],
   ),
@@ -683,12 +683,32 @@ class _EmulatorScreenState extends State<EmulatorScreen> with SingleTickerProvid
     }
   }
 
+  String _assetSignature(Uint8List bytes) {
+    int hash = 0x811c9dc5;
+    for (final b in bytes) {
+      hash ^= b;
+      hash = (hash * 0x01000193) & 0xFFFFFFFF;
+    }
+    return '${bytes.length}:${hash.toRadixString(16)}';
+  }
+
   Future<bool> _mountBundledAsset(int drive, String assetName) async {
     final dir = await getApplicationDocumentsDirectory();
     final diskFile = File('${dir.path}/$assetName');
-    if (!await diskFile.exists()) {
+    final exists = await diskFile.exists();
+    if (!exists || assetName != 'blank.wvd') {
       final byteData = await rootBundle.load('assets/disks/$assetName');
-      await diskFile.writeAsBytes(byteData.buffer.asUint8List());
+      final bytes = byteData.buffer.asUint8List(byteData.offsetInBytes, byteData.lengthInBytes);
+      final sig = _assetSignature(bytes);
+      final prefs = await SharedPreferences.getInstance();
+      final sigKey = 'bundled_disk_sig_$assetName';
+      final savedSig = prefs.getString(sigKey);
+      if (!exists || savedSig != sig) {
+        if (_driveFLabel == assetName) _ffi.ejectDisk(0);
+        if (_driveRLabel == assetName) _ffi.ejectDisk(1);
+        await diskFile.writeAsBytes(bytes, flush: true);
+        await prefs.setString(sigKey, sig);
+      }
     }
     final ok = _ffi.mountDisk(drive, diskFile.path);
     if (ok) {
