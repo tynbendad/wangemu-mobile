@@ -6,6 +6,8 @@ import 'package:wangemu_mobile/wang_ffi.dart';
 void main() {
   testWidgets('Wang 2200T boots, executes BASIC, and catalogs Drive F', (WidgetTester tester) async {
     await tester.pumpWidget(const WangEmuApp());
+    WangFfi.instance.setTurbo(true);
+    addTearDown(() => WangFfi.instance.setTurbo(false));
 
     for (int i = 0; i < 20; i++) {
       await tester.pump(const Duration(milliseconds: 50));
@@ -33,7 +35,6 @@ void main() {
     }
     WangFfi.instance.sendKeystroke(13);
 
-    WangFfi.instance.setTurbo(true);
     for (int i = 0; i < 60; i++) {
       await tester.pump(const Duration(milliseconds: 50));
     }
@@ -92,6 +93,8 @@ void main() {
 
   testWidgets('Quick Launch opens on start, closes to BASIC, and reopens via LAUNCH button', (WidgetTester tester) async {
     await tester.pumpWidget(const WangEmuApp());
+    WangFfi.instance.setTurbo(true);
+    addTearDown(() => WangFfi.instance.setTurbo(false));
     for (int i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 50));
     }
