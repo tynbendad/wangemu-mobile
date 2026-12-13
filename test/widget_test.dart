@@ -55,6 +55,7 @@ void main() {
     }
 
     final aiCatalog = WangFfi.instance.getCrtSnapshot().extractScreenText();
+    expect(aiCatalog, contains('D2200M'));
     expect(aiCatalog, contains('NNDEMO'));
     expect(aiCatalog, contains('TINYLM'));
     expect(aiCatalog, contains('TINYLMW'));
@@ -155,6 +156,24 @@ void main() {
     expect(find.text('MARS'), findsOneWidget);
     expect(find.text('2+2'), findsOneWidget);
     expect(find.text('/TEMP'), findsOneWidget);
+
+    await tester.longPress(find.text('TINYLM'));
+    for (int i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+
+    await tester.ensureVisible(find.text('D2200M (3D)'));
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tap(find.text('D2200M (3D)'));
+    for (int i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+
+    expect(find.text('D2200M (3D)'), findsOneWidget);
+    expect(find.text('FWD'), findsOneWidget);
+    expect(find.text('FIRE'), findsOneWidget);
+    expect(find.text('TURN L'), findsOneWidget);
+    expect(find.text('TURN R'), findsOneWidget);
   });
 
   testWidgets('Hamburger menu includes Copy CRT Text and Paste Text', (WidgetTester tester) async {
