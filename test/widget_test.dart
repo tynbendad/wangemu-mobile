@@ -177,6 +177,8 @@ void main() {
     expect(find.text('FIRE'), findsOneWidget);
     expect(find.text('TURN L'), findsOneWidget);
     expect(find.text('TURN R'), findsOneWidget);
+    expect(find.text('YES'), findsOneWidget);
+    expect(find.text('NO'), findsOneWidget);
   });
 
   testWidgets('Hamburger menu includes Copy CRT Text and Paste Text', (WidgetTester tester) async {

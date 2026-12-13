@@ -368,8 +368,8 @@ const List<WangPreset> kPresets = [
       WangKeyDef(label: '3', keycode: 51),
       WangKeyDef(label: 'Q', sublabel: 'QUIT', keycode: 81, colorHex: 0xFF2E1E1E),
       WangKeyDef(label: '0', keycode: 48),
-      WangKeyDef(label: '.', keycode: 46),
-      WangKeyDef(label: '/', keycode: 47),
+      WangKeyDef(label: 'Y', sublabel: 'YES', keycode: 89),
+      WangKeyDef(label: 'N', sublabel: 'NO', keycode: 78),
       WangKeyDef(label: 'RETURN', sublabel: 'ENTER', keycode: 13),
     ],
   ),
@@ -583,6 +583,8 @@ class EmulatorScreen extends StatefulWidget {
 }
 
 class _EmulatorScreenState extends State<EmulatorScreen> with SingleTickerProviderStateMixin, WidgetsBindingObserver {
+  static const MethodChannel _bellChannel = MethodChannel('wangemu/bell');
+
   final WangFfi _ffi = WangFfi.instance;
   late final Ticker _ticker;
   late Uint8List _chargen;
@@ -626,14 +628,14 @@ class _EmulatorScreenState extends State<EmulatorScreen> with SingleTickerProvid
     _pageController = PageController(initialPage: _selectedBank);
     _ffi.ensureInitialized();
     _chargen = _ffi.getChargenRom();
+    _lastDingCount = _ffi.getCrtSnapshot().dingCount;
     _loadSavedBanks();
     _ticker = createTicker((_) {
       _ffi.step(16);
       final snap = _ffi.getCrtSnapshot();
       if (snap.dingCount != _lastDingCount) {
         _lastDingCount = snap.dingCount;
-        SystemSound.play(SystemSoundType.alert);
-        HapticFeedback.mediumImpact();
+        _playBell();
       }
       if (mounted) setState(() => _snapshot = snap);
     });
@@ -643,6 +645,15 @@ class _EmulatorScreenState extends State<EmulatorScreen> with SingleTickerProvid
         if (mounted) _openQuickLaunchSheet();
       });
     }
+  }
+
+  void _playBell() {
+    if (Platform.isAndroid || Platform.isIOS) {
+      _bellChannel.invokeMethod<void>('playBell').catchError((_) {});
+    } else {
+      SystemSound.play(SystemSoundType.alert);
+    }
+    HapticFeedback.mediumImpact();
   }
 
   @override
